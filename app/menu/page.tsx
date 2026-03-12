@@ -1,3 +1,12 @@
+import Inicio from "./_components/inicio";
+import Final from "./_components/final";
+
+
 export default function MenuPage() {
-  return <h1>Menu</h1>;
+  return (
+    <div className="">
+      <Inicio />
+      <Final />
+    </div>
+  );
 }
