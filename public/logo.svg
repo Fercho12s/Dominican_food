@@ -1,0 +1,31 @@
+<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <!-- Outer circle -->
+  <circle cx="100" cy="100" r="95" stroke="white" stroke-width="3" fill="none"/>
+  
+  <!-- Inner circle design -->
+  <circle cx="100" cy="100" r="85" stroke="white" stroke-width="1" fill="none" opacity="0.3"/>
+  
+  <!-- Flame icon in center -->
+  <g transform="translate(100, 75)">
+    <path d="M 0,-15 C -8,-5 -12,5 -12,12 C -12,18 -7,23 0,23 C 7,23 12,18 12,12 C 12,5 8,-5 0,-15 Z" fill="white"/>
+  </g>
+
+  <!-- Text path for circular text -->
+  <defs>
+    <path id="circlePath" d="M 35, 100 A 65, 65 0 0, 1 165, 100" fill="none"/>
+    <path id="circlePathBottom" d="M 165, 100 A 65, 65 0 0, 1 35, 100" fill="none"/>
+  </defs>
+  
+  <!-- Top text: SABOR -->
+  <text font-family="Arial, sans-serif" font-size="18" font-weight="bold" letter-spacing="2" fill="white">
+    <textPath href="#circlePath" startOffset="50%" text-anchor="middle">
+      SABOR EXPRESS
+    </textPath>
+  </text>
+
+  <!-- Small decorative elements -->
+  <circle cx="30" cy="100" r="3" fill="white" opacity="0.6"/>
+  <circle cx="170" cy="100" r="3" fill="white" opacity="0.6"/>
+  <circle cx="100" cy="30" r="3" fill="white" opacity="0.6"/>
+  <circle cx="100" cy="170" r="3" fill="white" opacity="0.6"/>
+</svg>
