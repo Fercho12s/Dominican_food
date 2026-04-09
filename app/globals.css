@@ -7,7 +7,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
+  --font-sans: var(--font-inter);
   --font-mono: var(--font-geist-mono);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -51,26 +51,34 @@
 
 :root {
   /* === Colores del proyecto fuente (HSL → oklch aproximado) === */
-  --background: oklch(0.977 0.009 83);    /* hsl(40 33% 97%) beige cálido */
-  --foreground: oklch(0.195 0.012 47);    /* hsl(20 10% 15%) marrón oscuro */
+  --background: oklch(0.977 0.009 83);
+  /* hsl(40 33% 97%) beige cálido */
+  --foreground: oklch(0.195 0.012 47);
+  /* hsl(20 10% 15%) marrón oscuro */
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.195 0.012 47);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.195 0.012 47);
-  --primary: oklch(0.72 0.19 55);         /* hsl(36 100% 50%) naranja */
+  --primary: oklch(0.72 0.19 55);
+  /* hsl(36 100% 50%) naranja */
   --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.963 0.007 79);     /* hsl(30 20% 95%) */
+  --secondary: oklch(0.963 0.007 79);
+  /* hsl(30 20% 95%) */
   --secondary-foreground: oklch(0.245 0.012 47);
-  --muted: oklch(0.943 0.005 79);         /* hsl(30 15% 93%) */
+  --muted: oklch(0.943 0.005 79);
+  /* hsl(30 15% 93%) */
   --muted-foreground: oklch(0.5 0.008 52);
   --accent: oklch(0.72 0.19 55);
   --accent-foreground: oklch(1 0 0);
-  --destructive: oklch(0.628 0.213 23);   /* hsl(0 84.2% 60.2%) */
+  --destructive: oklch(0.628 0.213 23);
+  /* hsl(0 84.2% 60.2%) */
   --destructive-foreground: oklch(0.984 0.003 247);
-  --border: oklch(0.912 0.006 79);        /* hsl(30 15% 88%) */
+  --border: oklch(0.912 0.006 79);
+  /* hsl(30 15% 88%) */
   --input: oklch(0.912 0.006 79);
   --ring: oklch(0.72 0.19 55);
-  --success: oklch(0.564 0.148 152);      /* hsl(145 63% 42%) verde */
+  --success: oklch(0.564 0.148 152);
+  /* hsl(145 63% 42%) verde */
   --success-foreground: oklch(1 0 0);
   --chart-1: oklch(0.809 0.105 251.813);
   --chart-2: oklch(0.623 0.214 259.815);
@@ -126,9 +134,11 @@
   * {
     @apply border-border outline-ring/50;
   }
+
   body {
     @apply bg-background text-foreground;
   }
+
   html {
     @apply font-sans;
   }
@@ -139,6 +149,7 @@
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
+
   .scrollbar-hide::-webkit-scrollbar {
     display: none;
   }
