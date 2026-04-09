@@ -1,0 +1,81 @@
+"use client";
+
+import { createContext, useContext, useState, ReactNode } from "react";
+import { CartItem, Dish } from "@/types/menu";
+
+interface CartContextType {
+  cartItems: CartItem[];
+  cartOpen: boolean;
+  setCartOpen: (open: boolean) => void;
+  addToCart: (dish: Dish) => void;
+  updateQuantity: (dishId: number, delta: number) => void;
+  removeItem: (dishId: number) => void;
+  clearCart: () => void;
+  totalItems: number;
+}
+
+const CartContext = createContext<CartContextType | undefined>(undefined);
+
+export function CartProvider({ children }: { children: ReactNode }) {
+  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [cartOpen, setCartOpen] = useState(false);
+
+  const addToCart = (dish: Dish) => {
+    setCartItems((prev) => {
+      const existing = prev.find((item) => item.dish.id === dish.id);
+      if (existing) {
+        return prev.map((item) =>
+          item.dish.id === dish.id
+            ? { ...item, quantity: item.quantity + 1 }
+            : item
+        );
+      }
+      return [...prev, { dish, quantity: 1 }];
+    });
+    // No abrir carrito automáticamente
+  };
+
+  const updateQuantity = (dishId: number, delta: number) => {
+    setCartItems((prev) =>
+      prev.map((item) =>
+        item.dish.id === dishId
+          ? { ...item, quantity: Math.max(1, item.quantity + delta) }
+          : item
+      )
+    );
+  };
+
+  const removeItem = (dishId: number) => {
+    setCartItems((prev) => prev.filter((item) => item.dish.id !== dishId));
+  };
+
+  const clearCart = () => {
+    setCartItems([]);
+    setCartOpen(false);
+  };
+
+  const totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+
+  return (
+    <CartContext.Provider
+      value={{
+        cartItems,
+        cartOpen,
+        setCartOpen,
+        addToCart,
+        updateQuantity,
+        removeItem,
+        clearCart,
+        totalItems,
+      }}
+    >
+      {children}
+    </CartContext.Provider>
+  );
+}
+
+export function useCart() {
+  const context = useContext(CartContext);
+  if (!context) throw new Error("useCart must be used within CartProvider");
+  return context;
+}
