@@ -30,6 +30,7 @@ const MenuPage = () => {
   const [vw, setVw] = useState(0);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [heroGone, setHeroGone] = useState(false);
+  const [contentRevealed, setContentRevealed] = useState(false);
   const doneRef = useRef(false); // evita doble trigger
 
   const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
@@ -45,22 +46,74 @@ const MenuPage = () => {
     const w = window.innerWidth;
     setVh(h);
     setVw(w);
-    const TRIGGER = h * 0.78;
 
-    const handleScroll = () => {
+    document.body.style.overflow = "hidden";
+
+    const DURATION = 1200; // ms de la animación completa
+    let animating = false;
+
+    const complete = () => {
       if (doneRef.current) return;
-      const p = Math.min(window.scrollY / TRIGGER, 1);
-      setScrollProgress(p);
-      if (p >= 1) {
-        doneRef.current = true;
-        // Snap al tope y colapsa el spacer en el mismo frame
+      doneRef.current = true;
+      document.body.style.overflow = "";
+      setHeroGone(true);
+      setTimeout(() => {
         window.scrollTo({ top: 0, behavior: "instant" });
-        setHeroGone(true);
+        setContentRevealed(true);
+      }, 80);
+    };
+
+    const runAnimation = () => {
+      if (animating || doneRef.current) return;
+      animating = true;
+      const animStart = performance.now();
+
+      const tick = (now: number) => {
+        const t = Math.min((now - animStart) / DURATION, 1);
+        // ease-in-out cúbico
+        const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        setScrollProgress(eased);
+        if (t < 1) requestAnimationFrame(tick);
+        else complete();
+      };
+
+      requestAnimationFrame(tick);
+    };
+
+    const handleWheel = (e: WheelEvent) => {
+      if (doneRef.current) return;
+      e.preventDefault();
+      if (e.deltaY > 0) runAnimation();
+    };
+
+    let touchStartY = 0;
+    const handleTouchStart = (e: TouchEvent) => { touchStartY = e.touches[0].clientY; };
+    const handleTouchMove = (e: TouchEvent) => {
+      if (doneRef.current) return;
+      e.preventDefault();
+      if (touchStartY - e.touches[0].clientY > 10) runAnimation();
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (doneRef.current) return;
+      if (["ArrowDown", "PageDown", " ", "End"].includes(e.key)) {
+        e.preventDefault();
+        runAnimation();
       }
     };
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    window.addEventListener("wheel", handleWheel, { passive: false });
+    window.addEventListener("touchstart", handleTouchStart, { passive: true });
+    window.addEventListener("touchmove", handleTouchMove, { passive: false });
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("wheel", handleWheel);
+      window.removeEventListener("touchstart", handleTouchStart);
+      window.removeEventListener("touchmove", handleTouchMove);
+      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = "";
+    };
   }, []);
 
   const handleCheckout = () => {
@@ -82,11 +135,6 @@ const MenuPage = () => {
 
   return (
     <>
-      {/* Spacer — solo existe mientras dure el hero */}
-      {showHero && (
-        <div style={{ height: `${vh * 0.78}px`, pointerEvents: "none" }} aria-hidden />
-      )}
-
       {/* ── Overlay hero-to-banner ── */}
       {showHero && (
         <div
@@ -167,8 +215,19 @@ const MenuPage = () => {
         </div>
       )}
 
+      {/* ── Backdrop que cubre el contenido mientras dura la animación hero ── */}
+      {showHero && (
+        <div className="fixed inset-0 z-40 bg-background" aria-hidden />
+      )}
+
       {/* ── Contenido del menú ── */}
-      <div className="min-h-screen bg-muted">
+      <div
+        className="min-h-screen bg-muted"
+        style={{
+          opacity: contentRevealed ? 1 : 0,
+          transition: heroGone ? "opacity 0.5s ease" : "none",
+        }}
+      >
         <div className="max-w-7xl mx-auto px-6 pt-10 pb-6">
           <div className="bg-card rounded-3xl p-6 shadow-sm">
             <SearchBar
