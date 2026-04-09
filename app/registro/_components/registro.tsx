@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { Eye, ShieldCheck, MapPin, UserCircle } from 'lucide-react';
 import { motion } from 'framer-motion';
-
+//---- hola---
 // --- COMPONENTE HEADER ---
 // Se eliminó el borde del botón de usuario y se forzó font-sans
 const Header = () => {
