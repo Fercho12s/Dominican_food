@@ -38,6 +38,8 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -48,38 +50,42 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  /* === Colores del proyecto fuente (HSL → oklch aproximado) === */
+  --background: oklch(0.977 0.009 83);    /* hsl(40 33% 97%) beige cálido */
+  --foreground: oklch(0.195 0.012 47);    /* hsl(20 10% 15%) marrón oscuro */
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.195 0.012 47);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.58 0.22 27);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --popover-foreground: oklch(0.195 0.012 47);
+  --primary: oklch(0.72 0.19 55);         /* hsl(36 100% 50%) naranja */
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.963 0.007 79);     /* hsl(30 20% 95%) */
+  --secondary-foreground: oklch(0.245 0.012 47);
+  --muted: oklch(0.943 0.005 79);         /* hsl(30 15% 93%) */
+  --muted-foreground: oklch(0.5 0.008 52);
+  --accent: oklch(0.72 0.19 55);
+  --accent-foreground: oklch(1 0 0);
+  --destructive: oklch(0.628 0.213 23);   /* hsl(0 84.2% 60.2%) */
+  --destructive-foreground: oklch(0.984 0.003 247);
+  --border: oklch(0.912 0.006 79);        /* hsl(30 15% 88%) */
+  --input: oklch(0.912 0.006 79);
+  --ring: oklch(0.72 0.19 55);
+  --success: oklch(0.564 0.148 152);      /* hsl(145 63% 42%) verde */
+  --success-foreground: oklch(1 0 0);
   --chart-1: oklch(0.809 0.105 251.813);
   --chart-2: oklch(0.623 0.214 259.815);
   --chart-3: oklch(0.546 0.245 262.881);
   --chart-4: oklch(0.488 0.243 264.376);
   --chart-5: oklch(0.424 0.199 265.638);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --radius: 0.75rem;
+  --sidebar: oklch(0.98 0 0);
+  --sidebar-foreground: oklch(0.195 0.012 47);
+  --sidebar-primary: oklch(0.72 0.19 55);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.963 0.007 79);
+  --sidebar-accent-foreground: oklch(0.245 0.012 47);
+  --sidebar-border: oklch(0.912 0.006 79);
+  --sidebar-ring: oklch(0.72 0.19 55);
 }
 
 .dark {
@@ -125,5 +131,15 @@
   }
   html {
     @apply font-sans;
+  }
+}
+
+@layer utilities {
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
   }
 }
