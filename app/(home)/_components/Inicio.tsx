@@ -15,7 +15,6 @@ import {
   Award,
   Phone,
   Clock,
-  MapPin,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import Link from "next/link";
@@ -23,142 +22,152 @@ import Footer from "@/components/footer/Footer";
 
 /* ── Animaciones ── */
 const fadeUp = {
-  hidden: { opacity: 0, y: 30 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] as const } },
+  hidden: { opacity: 0, y: 24 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] as const },
+  },
 };
 
 const stagger = {
   hidden: { opacity: 0 },
-  visible: { opacity: 1, transition: { staggerChildren: 0.08, delayChildren: 0.15 } },
+  visible: {
+    opacity: 1,
+    transition: { staggerChildren: 0.06, delayChildren: 0.1 },
+  },
 };
 
 /* ══════════════════════════════════════════════
-   HERO — circular claro con ingredientes decorativos
+   HERO — premium limpio
    ══════════════════════════════════════════════ */
 const HeroSection = () => {
   return (
-    <section className="relative min-h-screen overflow-hidden bg-[#fafaf9]">
-      {/* ── Forma orgánica alargada de fondo ── */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div
-          className="absolute right-[-10%] top-[-20%] h-[120%] w-[60%] rounded-[50%] bg-[#ff9f03]/[0.08] md:right-[-5%] md:w-[50%] lg:right-[0%] lg:w-[45%]"
-        />
-        <div
-          className="absolute right-[-5%] top-[-10%] h-[100%] w-[45%] rounded-[50%] bg-[#ff9f03]/[0.05] md:right-[5%] md:w-[35%]"
-        />
-      </div>
+    <section className="relative min-h-screen overflow-hidden bg-[#FAFAF8]">
+      {/* Grid decorativo sutil */}
+      <div
+        className="pointer-events-none absolute inset-0 opacity-[0.02]"
+        style={{
+          backgroundImage:
+            "radial-gradient(circle, #171717 0.5px, transparent 0.5px)",
+          backgroundSize: "28px 28px",
+        }}
+      />
 
-      <div className="relative mx-auto flex min-h-screen max-w-7xl items-center px-6 lg:px-8">
-        <div className="grid w-full items-center gap-12 lg:grid-cols-2">
-          {/* Izquierda — texto */}
+      <div className="relative mx-auto flex min-h-screen max-w-[1280px] items-center px-6 lg:px-10">
+        <div className="grid w-full items-center gap-16 lg:grid-cols-[1fr_1fr] lg:gap-20">
+          {/* Texto */}
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
+            initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
           >
-            <div className="mb-8 flex items-center gap-3">
+            <div className="mb-7 flex items-center gap-3">
               <div className="h-px w-8 bg-[#ff9f03]" />
-              <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#737373]">
+              <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#78716C]">
                 Restaurante Dominicano
               </span>
             </div>
 
-            <h1 className="mb-5 text-[3rem] font-semibold leading-[0.92] tracking-[-0.035em] text-[#171717] md:text-[4rem] lg:text-[4.5rem]">
+            <h1 className="mb-5 text-[2.75rem] font-semibold leading-[0.9] tracking-[-0.04em] text-[#171717] sm:text-[3.5rem] lg:text-[4.25rem]">
               Dominican
               <br />
               <span className="text-[#ff9f03]">Food</span>
             </h1>
 
-            <p className="mb-10 max-w-xs text-[0.92rem] leading-[1.7] text-[#525252]">
-              Cocina auténtica con ingredientes frescos y sabor de siempre.
+            <p className="mb-9 max-w-sm text-[0.9rem] leading-[1.75] text-[#57534E]">
+              Cocina auténtica con ingredientes frescos del día.
+              Sabor real, sin complicaciones.
             </p>
 
             <div className="flex items-center gap-5">
               <Link
                 href="/menu"
-                className="inline-flex items-center gap-2 rounded-[10px] bg-[#ff9f03] px-6 py-2.5 text-[0.875rem] font-medium text-white transition-all duration-200 hover:bg-[#e88f02]"
+                className="group inline-flex items-center gap-2 rounded-[11px] bg-[#ff9f03] px-6 py-2.5 text-[0.85rem] font-medium text-white transition-all duration-200 hover:bg-[#f09002]"
               >
                 Ver Menú
-                <ArrowRight size={15} />
+                <ArrowRight
+                  size={14}
+                  className="transition-transform duration-200 group-hover:translate-x-0.5"
+                />
               </Link>
               <Link
                 href="/contacto"
-                className="text-[0.875rem] font-medium text-[#737373] transition-colors duration-200 hover:text-[#ff9f03]"
+                className="text-[0.85rem] font-medium text-[#78716C] transition-colors duration-200 hover:text-[#ff9f03]"
               >
                 Reservar →
               </Link>
             </div>
+
+            {/* Stats */}
+            <div className="mt-14 flex items-center gap-7">
+              <div className="flex items-center gap-1.5">
+                {[...Array(5)].map((_, i) => (
+                  <Star key={i} size={12} className="fill-[#ff9f03] text-[#ff9f03]" />
+                ))}
+                <span className="ml-1.5 text-sm font-semibold text-[#171717]">
+                  4.9
+                </span>
+              </div>
+              <div className="h-7 w-px bg-[#E7E5E4]" />
+              <div>
+                <span className="text-base font-semibold text-[#171717]">
+                  50+
+                </span>
+                <span className="ml-1.5 text-[0.7rem] text-[#A8A29E]">
+                  Platos
+                </span>
+              </div>
+              <div className="h-7 w-px bg-[#E7E5E4]" />
+              <div>
+                <span className="text-base font-semibold text-[#171717]">
+                  15
+                </span>
+                <span className="ml-1.5 text-[0.7rem] text-[#A8A29E]">
+                  Años
+                </span>
+              </div>
+            </div>
           </motion.div>
 
-          {/* Derecha — círculo con imagen + ingredientes flotantes */}
+          {/* Círculo imagen */}
           <motion.div
             className="relative flex items-center justify-center"
-            initial={{ opacity: 0, scale: 0.92 }}
+            initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
           >
-            {/* Círculo decorativo detrás */}
-            <div className="absolute h-[340px] w-[340px] rounded-full border border-[#ff9f03]/10 md:h-[440px] md:w-[440px] lg:h-[490px] lg:w-[490px]" />
+            <div className="absolute h-[280px] w-[280px] rounded-full border border-[#ff9f03]/[0.08] sm:h-[360px] sm:w-[360px] lg:h-[420px] lg:w-[420px]" />
+            <div className="absolute h-[320px] w-[320px] rounded-full border border-[#ff9f03]/[0.05] sm:h-[400px] sm:w-[400px] lg:h-[460px] lg:w-[460px]" />
 
-            {/* Círculo principal */}
-            <div className="relative h-[300px] w-[300px] overflow-hidden rounded-full border-[5px] border-white shadow-[0_2px_40px_rgba(0,0,0,0.06)] md:h-[400px] md:w-[400px] lg:h-[440px] lg:w-[440px]">
+            <div className="relative h-[260px] w-[260px] overflow-hidden rounded-full sm:h-[340px] sm:w-[340px] lg:h-[400px] lg:w-[400px]">
               <img
-                src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=80"
+                src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80"
                 alt="Plato principal"
                 className="h-full w-full object-cover"
               />
             </div>
 
             {/* Ingredientes flotantes */}
-            {/* Tomate */}
-            <motion.div
-              className="absolute -right-4 top-8 text-3xl md:-right-6 md:top-12 md:text-4xl lg:text-5xl"
-              initial={{ opacity: 0, y: 20, rotate: -10 }}
-              animate={{ opacity: 1, y: 0, rotate: 0 }}
-              transition={{ delay: 0.4, duration: 0.5 }}
-            >
-              🍅
-            </motion.div>
-
-            {/* Hoja / Albahaca */}
-            <motion.div
-              className="absolute -left-6 top-4 text-2xl md:-left-8 md:top-6 md:text-3xl lg:text-4xl"
-              initial={{ opacity: 0, y: 15, rotate: 10 }}
-              animate={{ opacity: 1, y: 0, rotate: 0 }}
-              transition={{ delay: 0.5, duration: 0.5 }}
-            >
-              🌿
-            </motion.div>
-
-            {/* Chile */}
-            <motion.div
-              className="absolute -right-2 bottom-16 text-2xl md:-right-4 md:bottom-20 md:text-3xl lg:text-4xl"
-              initial={{ opacity: 0, y: -15, rotate: 15 }}
-              animate={{ opacity: 1, y: 0, rotate: 0 }}
-              transition={{ delay: 0.6, duration: 0.5 }}
-            >
-              🌶️
-            </motion.div>
-
-            {/* Orégano / Hoja */}
-            <motion.div
-              className="absolute -left-4 bottom-10 text-xl md:-left-6 md:bottom-12 md:text-2xl lg:text-3xl"
-              initial={{ opacity: 0, x: -10 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.7, duration: 0.5 }}
-            >
-              🍃
-            </motion.div>
-
-            {/* Ajo */}
-            <motion.div
-              className="absolute right-4 -top-6 text-xl md:right-6 md:-top-8 md:text-2xl lg:text-3xl"
-              initial={{ opacity: 0, scale: 0 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.8, duration: 0.4, type: "spring" }}
-            >
-              🧄
-            </motion.div>
+            {[
+              { emoji: "🍅", pos: "-right-2 top-6 delay-0.4" },
+              { emoji: "🌿", pos: "-left-4 top-2 delay-0.5" },
+              { emoji: "🌶️", pos: "right-2 bottom-20 delay-0.6" },
+              { emoji: "🧄", pos: "-right-3 -top-4 delay-0.7" },
+            ].map((item, i) => (
+              <motion.div
+                key={i}
+                className={`absolute ${item.pos.split(" ").slice(0, -1).join(" ")} text-2xl lg:text-3xl`}
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  delay: parseFloat(item.pos.split(" ")[2].split("-")[1] || "0"),
+                  duration: 0.5,
+                }}
+              >
+                {item.emoji}
+              </motion.div>
+            ))}
           </motion.div>
         </div>
       </div>
@@ -167,7 +176,7 @@ const HeroSection = () => {
 };
 
 /* ════════════════════════════════════════
-   INGREDIENTES — estilo pizzanini con iconos
+   INGREDIENTES
    ════════════════════════════════════════ */
 const IngredientsSection = () => {
   const ingredients = [
@@ -180,8 +189,8 @@ const IngredientsSection = () => {
   ];
 
   return (
-    <section className="bg-white py-20">
-      <div className="mx-auto max-w-7xl px-6 lg:px-8">
+    <section className="border-t border-[#F0EFED] bg-white py-[80px]">
+      <div className="mx-auto max-w-[1280px] px-6 lg:px-10">
         <motion.div
           className="mb-12 text-center"
           initial={{ opacity: 0, y: 16 }}
@@ -189,11 +198,11 @@ const IngredientsSection = () => {
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
         >
-          <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.2em] text-[#ff9f03]">
-            Con ingredientes de calidad
-          </span>
-          <h2 className="text-[2rem] font-semibold tracking-tight text-[#171717] md:text-[2.25rem]">
+          <span className="mb-2 block text-[10px] font-semibold uppercase tracking-[0.22em] text-[#ff9f03]">
             Ingredientes frescos cada día
+          </span>
+          <h2 className="text-[1.75rem] font-semibold tracking-tight text-[#171717] sm:text-[2rem]">
+            Con ingredientes de calidad
           </h2>
         </motion.div>
 
@@ -207,18 +216,17 @@ const IngredientsSection = () => {
           {ingredients.map((item) => (
             <motion.div
               key={item.label}
-              className="flex flex-col items-center gap-2.5 rounded-[12px] bg-[#fafaf9] px-3 py-6 text-center transition-all duration-200 hover:bg-[#ff9f03]/[0.06]"
+              className="group flex flex-col items-center gap-2.5 rounded-[12px] bg-[#FAFAF8] px-3 py-6 text-center transition-all duration-200 hover:bg-[#ff9f03]/[0.05]"
               variants={fadeUp}
-              whileHover={{ y: -4 }}
             >
-              <div className="flex h-12 w-12 items-center justify-center rounded-[10px] bg-[#ff9f03]/[0.08] text-[#ff9f03]">
-                <item.icon size={22} strokeWidth={1.5} />
+              <div className="flex h-11 w-11 items-center justify-center rounded-[10px] bg-[#ff9f03]/[0.07] text-[#ff9f03] transition-all duration-200 group-hover:bg-[#ff9f03]/[0.12]">
+                <item.icon size={20} strokeWidth={1.5} />
               </div>
               <div>
-                <h3 className="text-[0.78rem] font-semibold text-[#171717]">
+                <h3 className="text-[0.75rem] font-semibold text-[#171717]">
                   {item.label}
                 </h3>
-                <p className="mt-0.5 text-[0.68rem] text-[#a3a3a3]">
+                <p className="mt-0.5 text-[0.65rem] text-[#A8A29E]">
                   {item.desc}
                 </p>
               </div>
@@ -231,53 +239,72 @@ const IngredientsSection = () => {
 };
 
 /* ════════════════════════════════════════
-   ABOUT — grid + texto
+   ABOUT
    ════════════════════════════════════════ */
 const AboutSection = () => {
   return (
-    <section className="bg-[#fafaf9] py-20">
-      <div className="mx-auto max-w-7xl px-6 lg:px-8">
-        <div className="grid items-center gap-12 lg:grid-cols-2">
+    <section className="bg-[#FAFAF8] py-[80px]">
+      <div className="mx-auto max-w-[1280px] px-6 lg:px-10">
+        <div className="grid items-center gap-12 lg:grid-cols-[1fr_1fr] lg:gap-16">
           {/* Images */}
           <motion.div
             className="relative grid grid-cols-2 gap-3"
-            initial={{ opacity: 0, x: -24 }}
+            initial={{ opacity: 0, x: -20 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
           >
             <div className="space-y-3">
-              <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=600&q=80" className="h-44 w-full rounded-[12px] object-cover md:h-56" alt="Interior" />
-              <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=600&q=80" className="h-28 w-full rounded-[12px] object-cover md:h-36" alt="Plato" />
+              <img
+                src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=500&q=80"
+                alt="Interior"
+                className="h-40 w-full rounded-[12px] object-cover sm:h-52"
+              />
+              <img
+                src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=500&q=80"
+                alt="Plato"
+                className="h-24 w-full rounded-[12px] object-cover sm:h-32"
+              />
             </div>
-            <div className="space-y-3 pt-8">
-              <img src="https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=600&q=80" className="h-28 w-full rounded-[12px] object-cover md:h-36" alt="Chef" />
-              <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=600&q=80" className="h-44 w-full rounded-[12px] object-cover md:h-56" alt="Ambiente" />
+            <div className="space-y-3 pt-6">
+              <img
+                src="https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=500&q=80"
+                alt="Chef"
+                className="h-24 w-full rounded-[12px] object-cover sm:h-32"
+              />
+              <img
+                src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=500&q=80"
+                alt="Ambiente"
+                className="h-40 w-full rounded-[12px] object-cover sm:h-52"
+              />
             </div>
-            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-[10px] bg-[#ff9f03] px-4 py-3 text-center text-white backdrop-blur-sm">
+            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-[10px] bg-[#ff9f03] px-4 py-3 text-center text-white">
               <span className="block text-xl font-semibold">15+</span>
-              <span className="text-[10px] font-medium opacity-90">Años</span>
+              <span className="text-[10px] font-medium opacity-80">Años</span>
             </div>
           </motion.div>
 
           {/* Texto */}
           <motion.div
-            initial={{ opacity: 0, x: 24 }}
+            initial={{ opacity: 0, x: 20 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
           >
-            <span className="mb-3 block text-[11px] font-semibold uppercase tracking-[0.18em] text-[#ff9f03]">
+            <span className="mb-3 block text-[10px] font-semibold uppercase tracking-[0.22em] text-[#ff9f03]">
               Nuestra historia
             </span>
-            <h2 className="mb-4 text-[2rem] font-semibold leading-[1.1] tracking-tight text-[#171717] md:text-[2.5rem]">
-              Tradición en cada <span className="text-[#ff9f03]">detalle</span>
+            <h2 className="mb-4 text-[1.75rem] font-semibold leading-[1.05] tracking-tight text-[#171717] sm:text-[2rem]">
+              Tradición en cada{" "}
+              <span className="text-[#ff9f03]">detalle</span>
             </h2>
-            <p className="mb-4 text-[0.92rem] leading-relaxed text-[#525252]">
-              Desde 2011, Aureon Restaurant ha sido el destino preferido para los amantes de la auténtica cocina dominicana.
+            <p className="mb-3 text-[0.88rem] leading-[1.7] text-[#57534E]">
+              Desde 2011, Aureon Restaurant ha sido el destino preferido para
+              los amantes de la auténtica cocina dominicana.
             </p>
-            <p className="mb-8 text-[0.92rem] leading-relaxed text-[#525252]">
-              Recetas de generación en generación con ingredientes frescos de productores locales.
+            <p className="mb-8 text-[0.88rem] leading-[1.7] text-[#57534E]">
+              Recetas de generación en generación con ingredientes frescos de
+              productores locales.
             </p>
 
             <div className="mb-8 grid grid-cols-2 gap-3">
@@ -288,20 +315,29 @@ const AboutSection = () => {
                 { icon: Award, text: "Calidad garantizada" },
               ].map((item) => (
                 <div key={item.text} className="flex items-center gap-2.5">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-[#ff9f03]/[0.08]">
-                    <item.icon size={14} className="text-[#ff9f03]" strokeWidth={1.5} />
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-[#ff9f03]/[0.07]">
+                    <item.icon
+                      size={14}
+                      className="text-[#ff9f03]"
+                      strokeWidth={1.5}
+                    />
                   </div>
-                  <span className="text-[0.82rem] font-medium text-[#404040]">{item.text}</span>
+                  <span className="text-[0.8rem] font-medium text-[#404040]">
+                    {item.text}
+                  </span>
                 </div>
               ))}
             </div>
 
             <Link
               href="/nosotros"
-              className="group inline-flex items-center gap-1.5 text-[0.875rem] font-medium text-[#525252] transition-colors duration-200 hover:text-[#ff9f03]"
+              className="group inline-flex items-center gap-1.5 text-[0.85rem] font-medium text-[#78716C] transition-colors duration-200 hover:text-[#ff9f03]"
             >
               Conoce más
-              <ArrowRight size={14} className="transition-transform duration-200 group-hover:translate-x-0.5" />
+              <ArrowRight
+                size={13}
+                className="transition-transform duration-200 group-hover:translate-x-0.5"
+              />
             </Link>
           </motion.div>
         </div>
@@ -311,7 +347,7 @@ const AboutSection = () => {
 };
 
 /* ════════════════════════════════════════
-   MENU PREVIEW — 3 platos populares
+   MENU PREVIEW
    ════════════════════════════════════════ */
 const MenuPreviewSection = () => {
   const dishes = [
@@ -339,8 +375,8 @@ const MenuPreviewSection = () => {
   ];
 
   return (
-    <section className="bg-white py-20">
-      <div className="mx-auto max-w-7xl px-6 lg:px-8">
+    <section className="border-t border-[#F0EFED] bg-white py-[80px]">
+      <div className="mx-auto max-w-[1280px] px-6 lg:px-10">
         {/* Header */}
         <motion.div
           className="mb-12 flex items-end justify-between"
@@ -350,19 +386,19 @@ const MenuPreviewSection = () => {
           transition={{ duration: 0.5 }}
         >
           <div>
-            <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.18em] text-[#ff9f03]">
+            <span className="mb-2 block text-[10px] font-semibold uppercase tracking-[0.22em] text-[#ff9f03]">
               Menú
             </span>
-            <h2 className="text-[2rem] font-semibold tracking-tight text-[#171717] md:text-[2.25rem]">
+            <h2 className="text-[1.75rem] font-semibold tracking-tight text-[#171717] sm:text-[2rem]">
               Platos populares
             </h2>
           </div>
           <Link
             href="/menu"
-            className="hidden items-center gap-1.5 text-[0.875rem] font-medium text-[#525252] transition-colors hover:text-[#ff9f03] md:inline-flex"
+            className="hidden items-center gap-1.5 text-[0.85rem] font-medium text-[#78716C] transition-colors hover:text-[#ff9f03] md:inline-flex"
           >
             Ver todo
-            <ArrowRight size={14} />
+            <ArrowRight size={13} />
           </Link>
         </motion.div>
 
@@ -377,10 +413,11 @@ const MenuPreviewSection = () => {
           {dishes.map((d) => (
             <motion.div
               key={d.name}
-              className="group overflow-hidden rounded-[12px] border border-[#e7e5e4] bg-white transition-all duration-300 hover:border-[#ff9f03]/30"
+              className="group overflow-hidden rounded-[12px] border border-[#F0EFED] bg-[#FAFAF8] transition-all duration-300 hover:border-[#ff9f03]/20"
               variants={fadeUp}
+              whileHover={{ y: -4 }}
             >
-              <div className="relative h-52 overflow-hidden">
+              <div className="relative h-48 overflow-hidden">
                 <img
                   src={d.img}
                   alt={d.name}
@@ -392,13 +429,19 @@ const MenuPreviewSection = () => {
               </div>
               <div className="p-5">
                 <div className="mb-1.5 flex items-center justify-between">
-                  <h3 className="text-[0.95rem] font-semibold text-[#171717]">{d.name}</h3>
-                  <span className="text-[0.875rem] font-semibold text-[#ff9f03]">{d.price}</span>
+                  <h3 className="text-[0.9rem] font-semibold text-[#171717]">
+                    {d.name}
+                  </h3>
+                  <span className="text-[0.82rem] font-semibold text-[#ff9f03]">
+                    {d.price}
+                  </span>
                 </div>
-                <p className="mb-4 text-[0.8rem] leading-relaxed text-[#737373]">{d.desc}</p>
+                <p className="mb-4 text-[0.78rem] leading-relaxed text-[#78716C]">
+                  {d.desc}
+                </p>
                 <Link
                   href="/menu"
-                  className="flex w-full items-center justify-center rounded-[10px] border border-[#e7e5e4] bg-[#fafaf9] py-2.5 text-[0.8rem] font-medium text-[#404040] transition-all duration-200 hover:border-[#ff9f03]/40 hover:text-[#ff9f03]"
+                  className="flex w-full items-center justify-center rounded-[10px] border border-[#E7E5E4] bg-white py-2.5 text-[0.78rem] font-medium text-[#404040] transition-all duration-200 hover:border-[#ff9f03]/30 hover:text-[#ff9f03]"
                 >
                   Ver detalle
                 </Link>
@@ -407,14 +450,13 @@ const MenuPreviewSection = () => {
           ))}
         </motion.div>
 
-        {/* Mobile "ver todo" */}
         <div className="mt-8 text-center md:hidden">
           <Link
             href="/menu"
-            className="inline-flex items-center gap-1.5 text-[0.875rem] font-medium text-[#525252] transition-colors hover:text-[#ff9f03]"
+            className="inline-flex items-center gap-1.5 text-[0.85rem] font-medium text-[#78716C] transition-colors hover:text-[#ff9f03]"
           >
             Ver menú completo
-            <ArrowRight size={14} />
+            <ArrowRight size={13} />
           </Link>
         </div>
       </div>
@@ -449,8 +491,8 @@ const TestimonialsSection = () => {
   }, [current]);
 
   return (
-    <section className="bg-[#f5f5f4] py-20">
-      <div className="mx-auto max-w-7xl px-6 lg:px-8">
+    <section className="bg-[#F5F5F0] py-[80px]">
+      <div className="mx-auto max-w-[1280px] px-6 lg:px-10">
         <motion.div
           className="mb-12 text-center"
           initial={{ opacity: 0, y: 16 }}
@@ -458,10 +500,10 @@ const TestimonialsSection = () => {
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
         >
-          <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.18em] text-[#ff9f03]">
+          <span className="mb-2 block text-[10px] font-semibold uppercase tracking-[0.22em] text-[#ff9f03]">
             Testimonios
           </span>
-          <h2 className="text-[2rem] font-semibold tracking-tight text-[#171717]">
+          <h2 className="text-[1.75rem] font-semibold tracking-tight text-[#171717] sm:text-[2rem]">
             Lo que dicen nuestros clientes
           </h2>
         </motion.div>
@@ -474,29 +516,45 @@ const TestimonialsSection = () => {
             transition={{ type: "spring", stiffness: 300, damping: 30 }}
           >
             {[...Array(totalPages)].map((_, page) => (
-              <div key={page} className="flex w-full flex-shrink-0 gap-4 px-1">
-                {testimonials.slice(page * perSlide, (page + 1) * perSlide).map((t) => (
-                  <div key={t.name} className="flex-1 rounded-[12px] border border-[#e7e5e4] bg-white p-5">
-                    <Quote size={20} className="mb-3 text-[#ff9f03]/20" />
-                    <p className="mb-4 text-[0.82rem] leading-relaxed text-[#525252]">
-                      &quot;{t.text}&quot;
-                    </p>
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#ff9f03]/[0.08] text-[0.65rem] font-semibold text-[#ff9f03]">
-                        {t.initials}
-                      </div>
-                      <div>
-                        <h4 className="text-[0.78rem] font-semibold text-[#171717]">{t.name}</h4>
-                        <p className="text-[0.65rem] text-[#a3a3a3]">{t.role}</p>
-                      </div>
-                      <div className="ml-auto flex gap-0.5">
-                        {[...Array(5)].map((_, i) => (
-                          <Star key={i} size={10} className="fill-[#ff9f03] text-[#ff9f03]" />
-                        ))}
+              <div
+                key={page}
+                className="flex w-full flex-shrink-0 gap-4 px-0.5"
+              >
+                {testimonials
+                  .slice(page * perSlide, (page + 1) * perSlide)
+                  .map((t) => (
+                    <div
+                      key={t.name}
+                      className="flex-1 rounded-[12px] border border-[#E7E5E4]/80 bg-white/70 p-5 backdrop-blur-sm"
+                    >
+                      <Quote size={18} className="mb-3 text-[#ff9f03]/15" />
+                      <p className="mb-4 text-[0.8rem] leading-relaxed text-[#57534E]">
+                        &quot;{t.text}&quot;
+                      </p>
+                      <div className="flex items-center gap-2.5">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#ff9f03]/[0.07] text-[0.6rem] font-semibold text-[#ff9f03]">
+                          {t.initials}
+                        </div>
+                        <div>
+                          <h4 className="text-[0.75rem] font-semibold text-[#171717]">
+                            {t.name}
+                          </h4>
+                          <p className="text-[0.62rem] text-[#A8A29E]">
+                            {t.role}
+                          </p>
+                        </div>
+                        <div className="ml-auto flex gap-0.5">
+                          {[...Array(5)].map((_, i) => (
+                            <Star
+                              key={i}
+                              size={9}
+                              className="fill-[#ff9f03] text-[#ff9f03]"
+                            />
+                          ))}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  ))}
               </div>
             ))}
           </motion.div>
@@ -509,7 +567,9 @@ const TestimonialsSection = () => {
               key={i}
               onClick={() => goTo(i)}
               className={`h-1.5 rounded-full transition-all duration-300 ${
-                i === current ? "w-6 bg-[#ff9f03]" : "w-1.5 bg-[#d6d6d6] hover:bg-[#a3a3a3]"
+                i === current
+                  ? "w-6 bg-[#ff9f03]"
+                  : "w-1.5 bg-[#D6D6D6] hover:bg-[#A8A29E]"
               }`}
             />
           ))}
@@ -520,39 +580,39 @@ const TestimonialsSection = () => {
 };
 
 /* ════════════════════════════════════════
-   CTA — pide ahora
+   CTA
    ════════════════════════════════════════ */
 const CTASection = () => {
   return (
-    <section className="bg-white py-20">
-      <div className="mx-auto max-w-7xl px-6 lg:px-8">
+    <section className="bg-white py-[80px]">
+      <div className="mx-auto max-w-[1280px] px-6 lg:px-10">
         <motion.div
-          className="rounded-[16px] bg-[#ff9f03] px-8 py-14 text-center md:px-14 md:py-16"
+          className="overflow-hidden rounded-[14px] bg-[#171717] px-8 py-14 text-center md:px-14 md:py-16"
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
         >
-          <h2 className="mb-3 text-[1.75rem] font-semibold tracking-tight text-[#171717] md:text-[2.25rem]">
+          <h2 className="mb-3 text-[1.75rem] font-semibold tracking-tight text-white sm:text-[2rem]">
             ¿Tienes hambre?
           </h2>
-          <p className="mx-auto mb-8 max-w-md text-[0.9rem] text-[#171717]/55">
+          <p className="mx-auto mb-8 max-w-md text-[0.88rem] text-white/45">
             Pide tu plato favorito y recíbelo fresco en tu puerta.
             Delivery rápido, sin complicaciones.
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             <Link
               href="/menu"
-              className="inline-flex items-center gap-2 rounded-[10px] bg-[#171717] px-7 py-3 text-[0.875rem] font-medium text-white transition-all duration-200 hover:bg-[#2a2a2a]"
+              className="inline-flex items-center gap-2 rounded-[10px] bg-[#ff9f03] px-6 py-2.5 text-[0.85rem] font-medium text-white transition-all duration-200 hover:bg-[#f09002]"
             >
-              <UtensilsCrossed size={15} />
+              <UtensilsCrossed size={14} />
               Ver Menú
             </Link>
             <Link
               href="/pedido"
-              className="inline-flex items-center gap-2 rounded-[10px] border border-[#171717]/15 bg-white/25 px-7 py-3 text-[0.875rem] font-medium text-[#171717] transition-all duration-200 hover:bg-white/40"
+              className="inline-flex items-center gap-2 rounded-[10px] border border-white/12 bg-white/[0.06] px-6 py-2.5 text-[0.85rem] font-medium text-white/70 backdrop-blur-sm transition-all duration-200 hover:bg-white/[0.1] hover:text-white"
             >
-              <Truck size={15} />
+              <Truck size={14} />
               Pedir ahora
             </Link>
           </div>
@@ -567,7 +627,7 @@ const CTASection = () => {
    ════════════════════════════════════════ */
 const Inicio = () => {
   return (
-    <div className="min-h-screen bg-white text-[#171717] selection:bg-[#ff9f03]/20">
+    <div className="min-h-screen bg-[#FAFAF8] text-[#171717] selection:bg-[#ff9f03]/20 selection:text-[#171717]">
       <HeroSection />
       <IngredientsSection />
       <AboutSection />
