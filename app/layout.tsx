@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { CartProvider } from "@/context/CartContext";
 import "./globals.css";
+import Header from "@/components/header/Header";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -21,6 +22,7 @@ export default function RootLayout({
   return (
     <html lang="es">
       <body className={`${inter.className} ${inter.variable} antialiased`}>
+        <Header />  
         <CartProvider>{children}</CartProvider>
       </body>
     </html>
