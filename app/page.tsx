@@ -1,5 +1,5 @@
 // app/home/page.tsx
-import Inicio from "./home/_components/Inicio";
+import Inicio from "./(home)/_components/Inicio";
 
 export default function Home() {
   return (
@@ -11,4 +11,3 @@ export default function Home() {
     </div>
   );
 }
-  

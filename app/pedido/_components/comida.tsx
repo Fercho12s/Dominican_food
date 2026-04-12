@@ -3,22 +3,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 
-// --- NAVBAR ---
-const Navbar = () => (
-  <nav className="relative z-50 flex items-center justify-between px-6 sm:px-12 md:px-20 py-[20px] sm:py-[25px] bg-white border-b-2 border-slate-100/50">
-    <div className="flex items-center gap-[20px] sm:gap-[40px] md:gap-[60px]">
-      <div className="bg-[#ff7a2d] px-[18px] sm:px-[24px] py-[8px] sm:py-[10px] rounded-tr-[15px] sm:rounded-tr-[20px] rounded-br-[15px] sm:rounded-br-[20px] rounded-bl-[15px] sm:rounded-bl-[20px]">
-        <span className="text-[12px] sm:text-[15px] font-black text-white uppercase tracking-tight">Dominican Food</span>
-      </div>
-      <ul className="hidden sm:flex gap-[25px] md:gap-[40px] font-bold text-[#121b33]">
-        <li className="border-b-2 border-[#ff7a2d] cursor-pointer">Inicio</li>
-        <li className="text-slate-400 cursor-pointer hover:text-[#121b33]">Menú</li>
-        <li className="text-slate-400 cursor-pointer hover:text-[#121b33]">Nosotros</li>
-      </ul>
-    </div>
-  </nav>
-);
-
 // --- HERO ---
 const Hero = ({ isLoaded }: { isLoaded: boolean }) => (
   <section className="relative flex flex-col md:flex-row min-h-[60vh] sm:min-h-[70vh] w-full items-center overflow-hidden bg-white px-6 sm:px-12 md:px-20 py-10">
@@ -182,7 +166,6 @@ export default function OrderTrackingApp() {
 
   return (
     <div className="min-h-screen bg-white font-sans text-[#121b33] overflow-x-hidden selection:bg-[#ff7a2d]/20">
-      <Navbar />
       <Hero isLoaded={isLoaded} />
       <FormalTracking />
       <Cart />

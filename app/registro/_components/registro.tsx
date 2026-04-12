@@ -1,59 +1,7 @@
 "use client";
 
 import React, { useState } from 'react';
-import { Eye, ShieldCheck, MapPin, UserCircle } from 'lucide-react';
-import { motion } from 'framer-motion';
-//---- hola---
-// --- COMPONENTE HEADER ---
-// Se eliminó el borde del botón de usuario y se forzó font-sans
-const Header = () => {
-  const [activeTab, setActiveTab] = useState('Home');
-  const menuItems = ['Home', 'Menu', 'About us'];
-
-  return (
-    <header className="sticky top-0 z-[100] w-full bg-white px-4 py-4 shadow-sm sm:px-12 font-sans">
-      <div className="mx-auto flex max-w-[1400px] items-center justify-between font-sans">
-        {/* Logo Izquierda */}
-        <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-300 text-slate-400">
-            <MapPin size={14} />
-          </div>
-          <span className="text-[14px] font-black tracking-widest text-[#121f3d] uppercase font-sans">
-            Dominican Center
-          </span>
-        </div>
-
-        {/* Navegación Centro */}
-        <nav className="hidden md:flex items-center gap-10">
-          {menuItems.map((item) => (
-            <button
-              key={item}
-              onClick={() => setActiveTab(item)}
-              className={`relative text-[15px] font-bold transition-colors font-sans ${
-                activeTab === item ? 'text-[#f5a623]' : 'text-[#121f3d]'
-              }`}
-            >
-              {item}
-              {activeTab === item && (
-                <motion.div 
-                  layoutId="underline"
-                  className="absolute -bottom-1 left-0 h-[2px] w-full bg-[#f5a623]" 
-                />
-              )}
-            </button>
-          ))}
-        </nav>
-
-        {/* Perfil Derecha (Sin Borde) */}
-        <div className="flex items-center">
-          <button className="flex items-center justify-center text-[#121f3d] hover:text-[#f5a623] transition-colors border-none outline-none">
-            <UserCircle size={34} strokeWidth={1.5} />
-          </button>
-        </div>
-      </div>
-    </header>
-  );
-};
+import { Eye, ShieldCheck } from 'lucide-react';
 
 // --- COMPONENTE PRINCIPAL DE REGISTRO ---
 const RegistroPage = () => {
@@ -61,7 +9,6 @@ const RegistroPage = () => {
 
   return (
     <div className="min-h-screen bg-[#f3f4f6] font-sans select-none antialiased">
-      <Header />
       
       <div className="flex items-center justify-center p-6 min-h-[calc(100vh-80px)] font-sans">
         {/* Main Container */}

@@ -228,7 +228,7 @@ const MenuPage = () => {
           transition: heroGone ? "opacity 0.5s ease" : "none",
         }}
       >
-        <div className="max-w-7xl mx-auto px-6 pt-10 pb-6">
+        <div className="max-w-7xl mt-10 mx-auto px-6 pt-10 pb-6">
           <div className="bg-card rounded-3xl p-6 shadow-sm">
             <SearchBar
               onCartToggle={() => setCartOpen(!cartOpen)}

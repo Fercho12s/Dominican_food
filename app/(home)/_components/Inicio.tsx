@@ -22,24 +22,6 @@ const DominicanFoodFullLanding = () => {
 
   return (
     <div className="min-h-screen w-full bg-white font-sans text-[#121f33] selection:bg-orange-200 overflow-x-hidden">
-      
-      {/* --- HEADER --- */}
-      <nav className="relative z-30 flex items-center justify-between px-[6%] py-8">
-        <div className="flex items-center gap-[45px]">
-          <div className="hidden md:flex items-center gap-2 mr-4">
-            <MapPin size={16} className="text-gray-400" />
-            <span className="text-[11px] font-bold uppercase tracking-widest text-gray-500">Dominican Center</span>
-          </div>
-          {['Home', 'Menu', 'About us'].map((item, idx) => (
-            <a key={item} href="#" className={`text-[15px] font-bold transition-colors ${idx === 0 ? "text-[#f7a41e] border-b-2 border-[#f7a41e]" : "text-[#121f33]"}`}>
-              {item}
-            </a>
-          ))}
-        </div>
-        <div className="p-2 border border-gray-200 rounded-full cursor-pointer">
-          <User size={24} strokeWidth={2} />
-        </div>
-      </nav>
 
       {/* --- HERO SECTION (Sin emojis ni número) --- */}
       <section className="relative min-h-[600px] w-full">
