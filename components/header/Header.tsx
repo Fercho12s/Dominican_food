@@ -32,7 +32,7 @@ const Header = () => {
         className={`fixed top-0 left-0 z-50 w-full transition-all duration-500 ${
           isScrolled
             ? "bg-white/80 backdrop-blur-xl shadow-sm shadow-black/5"
-            : "bg-transparent"
+            : "bg-background"
         }`}
       >
         <div className="mx-auto max-w-7xl px-6 lg:px-8">

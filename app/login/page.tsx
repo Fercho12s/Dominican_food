@@ -1,11 +1,10 @@
-// app/nosotros/page.tsx
-import Login from "./_components/login"; // Importamos con mayúscula
+// app/login/page.tsx
+import AuthPage from "./_components/login";
 
-export default function login() {
+export default function LoginPage() {
   return (
-    <main className="min-h-screen bg-white">
-      {/* El componente Login ya maneja su propio centrado y fondo */}
-      <Login />
+    <main className="min-h-screen bg-background">
+      <AuthPage />
     </main>
   );
-} 
+}
