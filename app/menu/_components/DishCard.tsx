@@ -8,10 +8,11 @@ interface DishCardProps {
   dish: Dish;
   isActive?: boolean;
   onAdd: (dish: Dish) => void;
+  onClick: (dish: Dish) => void;
   index?: number;
 }
 
-const DishCard = ({ dish, isActive = false, onAdd, index = 0 }: DishCardProps) => {
+const DishCard = ({ dish, isActive = false, onAdd, onClick, index = 0 }: DishCardProps) => {
   const [visible, setVisible] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -41,6 +42,7 @@ const DishCard = ({ dish, isActive = false, onAdd, index = 0 }: DishCardProps) =
         transitionDelay: `${index * 0.08}s`,
       }}
       className="flex flex-col items-center cursor-pointer group"
+      onClick={() => onClick(dish)}
     >
       {/* Imagen en el flujo — sobresale hacia abajo sobre la tarjeta */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
