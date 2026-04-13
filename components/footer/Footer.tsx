@@ -31,7 +31,7 @@ const Footer = () => {
         style={{ clipPath: "ellipse(55% 100% at 50% 100%)" }}
       />
 
-      <div className="relative mx-auto max-w-[1280px] px-6 pt-20 pb-8 lg:px-10">
+      <div className="relative mx-auto max-w-[1200px] px-5 sm:px-8 lg:px-12 pt-20 pb-8">
         {/* Main Footer Content */}
         <div className="grid gap-12 lg:grid-cols-2 xl:grid-cols-4">
           {/* Brand Column */}

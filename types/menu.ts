@@ -6,6 +6,8 @@ export interface Dish {
   servings: number;
   price: number;
   image: string;
+  description?: string;
+  ingredients?: string[];
 }
 
 export interface CartItem {

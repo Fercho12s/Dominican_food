@@ -35,7 +35,7 @@ const Header = () => {
             : "bg-background"
         }`}
       >
-        <div className="mx-auto max-w-7xl px-6 lg:px-8">
+        <div className="mx-auto max-w-[1200px] px-5 sm:px-8 lg:px-12">
           <div className="flex h-20 items-center justify-between">
             {/* Logo */}
             <Link href="/" className="flex items-center gap-3">
