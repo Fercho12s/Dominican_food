@@ -37,7 +37,7 @@ const HeroSection = () => {
         <div className="absolute -bottom-20 -left-20 w-[250px] h-[250px] rounded-full bg-primary/5 blur-3xl" />
       </div>
 
-      <div className="relative max-w-7xl mx-auto px-6 lg:px-8 py-12 lg:py-20">
+      <div className="relative max-w-[1200px] mx-auto px-5 sm:px-8 lg:px-12 py-12 lg:py-20">
         <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
           {/* Columna izquierda - Contenido */}
           <motion.div
@@ -155,7 +155,7 @@ const ValoresSection = () => {
 
   return (
     <section className="w-full bg-secondary/50 py-16 lg:py-24">
-      <div className="max-w-7xl mx-auto px-6 lg:px-8">
+      <div className="max-w-[1200px] mx-auto px-5 sm:px-8 lg:px-12">
         <motion.div
           initial="hidden"
           whileInView="visible"
@@ -229,7 +229,7 @@ const GaleriaSection = () => {
 
   return (
     <section className="w-full bg-background py-16 lg:py-24">
-      <div className="max-w-7xl mx-auto px-6 lg:px-8">
+      <div className="max-w-[1200px] mx-auto px-5 sm:px-8 lg:px-12">
         <motion.div
           initial="hidden"
           whileInView="visible"
@@ -277,7 +277,7 @@ const GaleriaSection = () => {
 const UbicacionSection = () => {
   return (
     <section className="w-full bg-secondary/50 py-16 lg:py-24">
-      <div className="max-w-7xl mx-auto px-6 lg:px-8">
+      <div className="max-w-[1200px] mx-auto px-5 sm:px-8 lg:px-12">
         <motion.div
           initial="hidden"
           whileInView="visible"
