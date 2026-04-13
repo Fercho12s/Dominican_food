@@ -22,8 +22,10 @@ export default function RootLayout({
   return (
     <html lang="es">
       <body className={`${inter.className} ${inter.variable} antialiased`}>
-        <Header />  
-        <CartProvider>{children}</CartProvider>
+        <Header />
+        <CartProvider>
+          <main className="pt-20">{children}</main>
+        </CartProvider>
       </body>
     </html>
   );
