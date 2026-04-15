@@ -1,10 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeft, Store, Truck, Plus, Minus, Trash2, Wifi } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { ArrowLeft, Store, Truck, Plus, Minus, Trash2, Wifi, Loader2 } from "lucide-react";
 import type { CartItem } from "@/types/menu";
+import { useAuth } from "@/context/AuthContext";
+import { useCart } from "@/context/CartContext";
+import { ordersAPI } from "@/lib/api";
 
-/* ─── Vista previa de tarjeta ─── */
+/* ─── Vista previa de tarjeta ──────────────────────────────────────────────── */
 const CreditCardPreview = ({
   cardNumber,
   expiryDate,
@@ -40,7 +45,7 @@ const CreditCardPreview = ({
   );
 };
 
-/* ─── Checkout principal ─── */
+/* ─── CheckoutView ─────────────────────────────────────────────────────────── */
 interface CheckoutViewProps {
   cartItems: CartItem[];
   onBack: () => void;
@@ -54,8 +59,13 @@ const CheckoutView = ({
   onUpdateQuantity,
   onRemoveItem,
 }: CheckoutViewProps) => {
+  const router = useRouter();
+  const { user } = useAuth();
+  const { clearCart } = useCart();
+
   const [deliveryMethod, setDeliveryMethod] = useState<"store" | "delivery">("delivery");
   const [discountCode, setDiscountCode] = useState("");
+  const [paying, setPaying] = useState(false);
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -80,6 +90,37 @@ const CheckoutView = ({
   const discount = 10;
   const total = subtotal - subtotal * (discount / 100);
 
+  const handlePay = async () => {
+    if (!user) {
+      toast.error("Debes iniciar sesión para pagar");
+      router.push("/login");
+      return;
+    }
+    if (cartItems.length === 0) {
+      toast.error("Tu carrito está vacío");
+      return;
+    }
+
+    // Construir array de IDs (repetido por cantidad)
+    const productIds = cartItems.flatMap((item) =>
+      Array<number>(item.quantity).fill(item.dish.id)
+    );
+
+    try {
+      setPaying(true);
+      const res = await ordersAPI.create(user.numericId, productIds);
+      clearCart();
+      toast.success(res.message || "¡Pedido realizado con éxito!");
+      router.push("/menu");
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Error al procesar el pedido"
+      );
+    } finally {
+      setPaying(false);
+    }
+  };
+
   const inputClass =
     "w-full mt-1 px-4 py-3 rounded-xl border border-border bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30";
   const labelClass = "text-xs text-muted-foreground uppercase tracking-wider";
@@ -89,7 +130,7 @@ const CheckoutView = ({
       <div className="max-w-7xl mx-auto px-6 pt-10 pb-6">
         <div className="flex gap-6">
 
-          {/* ── Formulario de checkout ── */}
+          {/* ── Formulario ── */}
           <div className="flex-1 bg-card rounded-3xl p-8 shadow-sm">
             <button
               onClick={onBack}
@@ -101,7 +142,7 @@ const CheckoutView = ({
 
             <h1 className="text-3xl font-bold text-foreground mb-8">Checkout</h1>
 
-            {/* Tarjeta preview */}
+            {/* Card preview */}
             <CreditCardPreview
               cardNumber={formData.cardNumber}
               expiryDate={formData.expiryDate}
@@ -118,7 +159,7 @@ const CheckoutView = ({
                     type="text"
                     value={formData.cardNumber}
                     onChange={(e) => handleChange("cardNumber", e.target.value)}
-                    placeholder="2392833248080"
+                    placeholder="2392 8332 4808 0000"
                     className={inputClass}
                   />
                 </div>
@@ -175,7 +216,7 @@ const CheckoutView = ({
                     type="email"
                     value={formData.email}
                     onChange={(e) => handleChange("email", e.target.value)}
-                    placeholder="correo@ejemplo.com"
+                    placeholder={user?.email ?? "correo@ejemplo.com"}
                     className={inputClass}
                   />
                 </div>
@@ -209,7 +250,7 @@ const CheckoutView = ({
               </div>
             </section>
 
-            {/* Dirección de entrega */}
+            {/* Dirección */}
             {deliveryMethod === "delivery" && (
               <section>
                 <h2 className="text-sm font-semibold text-foreground mb-4">Datos de entrega</h2>
@@ -254,59 +295,69 @@ const CheckoutView = ({
             <h3 className="text-lg font-bold text-foreground mb-5">Mi carrito</h3>
 
             <div className="flex flex-col gap-3 mb-5 max-h-[340px] overflow-y-auto scrollbar-hide">
-              {cartItems.map((item) => (
-                <div
-                  key={item.dish.id}
-                  className="flex items-center gap-3 bg-secondary/60 rounded-xl px-4 py-3 border border-border/50"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={item.dish.image}
-                    alt={item.dish.name}
-                    className="w-11 h-11 rounded-full object-cover border-2 border-muted"
-                    loading="lazy"
-                    width={44}
-                    height={44}
-                  />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-xs text-foreground font-medium truncate">{item.dish.name}</p>
-                    <div className="flex items-center gap-2 mt-1">
-                      <button
-                        onClick={() =>
-                          item.quantity === 1
-                            ? onRemoveItem(item.dish.id)
-                            : onUpdateQuantity(item.dish.id, -1)
-                        }
-                        className="w-6 h-6 rounded-full bg-muted flex items-center justify-center hover:bg-destructive hover:text-destructive-foreground transition-colors"
-                      >
-                        {item.quantity === 1 ? (
-                          <Trash2 className="w-3 h-3" />
-                        ) : (
-                          <Minus className="w-3 h-3" />
-                        )}
-                      </button>
-                      <span className="text-sm font-bold text-foreground w-5 text-center">
-                        {item.quantity}
-                      </span>
-                      <button
-                        onClick={() => onUpdateQuantity(item.dish.id, 1)}
-                        className="w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center hover:bg-primary/80 transition-colors"
-                      >
-                        <Plus className="w-3 h-3" />
-                      </button>
+              {cartItems.length === 0 ? (
+                <p className="text-sm text-muted-foreground text-center py-6">
+                  Tu carrito está vacío
+                </p>
+              ) : (
+                cartItems.map((item) => (
+                  <div
+                    key={item.dish.id}
+                    className="flex items-center gap-3 bg-secondary/60 rounded-xl px-4 py-3 border border-border/50"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={item.dish.image}
+                      alt={item.dish.name}
+                      className="w-11 h-11 rounded-full object-cover border-2 border-muted"
+                      loading="lazy"
+                      width={44}
+                      height={44}
+                    />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs text-foreground font-medium truncate">
+                        {item.dish.name}
+                      </p>
+                      <div className="flex items-center gap-2 mt-1">
+                        <button
+                          onClick={() =>
+                            item.quantity === 1
+                              ? onRemoveItem(item.dish.id)
+                              : onUpdateQuantity(item.dish.id, -1)
+                          }
+                          className="w-6 h-6 rounded-full bg-muted flex items-center justify-center hover:bg-destructive hover:text-destructive-foreground transition-colors"
+                        >
+                          {item.quantity === 1 ? (
+                            <Trash2 className="w-3 h-3" />
+                          ) : (
+                            <Minus className="w-3 h-3" />
+                          )}
+                        </button>
+                        <span className="text-sm font-bold text-foreground w-5 text-center">
+                          {item.quantity}
+                        </span>
+                        <button
+                          onClick={() => onUpdateQuantity(item.dish.id, 1)}
+                          className="w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center hover:bg-primary/80 transition-colors"
+                        >
+                          <Plus className="w-3 h-3" />
+                        </button>
+                      </div>
                     </div>
+                    <span className="text-sm font-semibold text-foreground whitespace-nowrap">
+                      RD$ {(item.dish.price * item.quantity * 150).toFixed(2)}
+                    </span>
                   </div>
-                  <span className="text-sm font-semibold text-foreground whitespace-nowrap">
-                    {(item.dish.price * item.quantity * 150).toFixed(2)}
-                  </span>
-                </div>
-              ))}
+                ))
+              )}
             </div>
 
             <div className="border-t border-border pt-4 space-y-2 mb-4 bg-secondary/40 rounded-xl p-4">
               <div className="flex justify-between text-sm">
                 <span className="text-muted-foreground">Sub total</span>
-                <span className="text-foreground font-semibold">RD$ {(subtotal * 150).toFixed(2)}</span>
+                <span className="text-foreground font-semibold">
+                  RD$ {(subtotal * 150).toFixed(2)}
+                </span>
               </div>
               <div className="flex justify-between text-sm items-center">
                 <span className="text-muted-foreground">Código</span>
@@ -329,12 +380,32 @@ const CheckoutView = ({
               </div>
               <div className="flex justify-between text-sm font-bold border-t border-border/50 pt-2 mt-1">
                 <span className="text-foreground">Total</span>
-                <span className="text-success text-base">RD$ {(total * 150).toFixed(2)}</span>
+                <span className="text-success text-base">
+                  RD$ {(total * 150).toFixed(2)}
+                </span>
               </div>
             </div>
 
-            <button className="w-full py-3 rounded-full bg-green-600 text-white font-semibold text-base hover:bg-green-700 transition-colors cursor-pointer">
-              Pagar
+            {/* Indicador de sesión */}
+            {!user && (
+              <p className="text-xs text-destructive text-center mb-2">
+                Inicia sesión para completar tu pedido
+              </p>
+            )}
+
+            <button
+              onClick={handlePay}
+              disabled={paying || cartItems.length === 0}
+              className="w-full py-3 rounded-full bg-green-600 text-white font-semibold text-base hover:bg-green-700 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            >
+              {paying ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  Procesando...
+                </>
+              ) : (
+                "Pagar"
+              )}
             </button>
           </div>
 
