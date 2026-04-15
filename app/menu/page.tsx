@@ -1,37 +1,65 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import SearchBar from "./_components/SearchBar";
 import CategoryScroll from "./_components/CategoryScroll";
 import DishCard from "./_components/DishCard";
 import DishModal from "./_components/DishModal";
 import FloatingCartIcon from "./_components/FloatingCartIcon";
 import CartSidebar from "./_components/CartSidebar";
-import { dishes } from "./_data/dishes";
 import { useCart } from "@/context/CartContext";
+import { productsAPI, type ApiProduct } from "@/lib/api";
+import { getCategoryName } from "@/lib/categoryMap";
+import type { Dish } from "@/types/menu";
 
 const VIDEO_SRC =
   "https://www.youtube.com/embed/0Fs-4GiNxQ8?autoplay=1&mute=1&loop=1&playlist=0Fs-4GiNxQ8&start=10&end=6360&controls=0&rel=0&modestbranding=1&playsinline=1";
 
-const STATS = [
-  { value: "24", label: "Total Item" },
-  { value: "24", label: "Category" },
-  { value: "24", label: "Outlate" },
-];
+function productToDish(p: ApiProduct): Dish {
+  return {
+    id: p.id ?? 0,
+    name: p.name,
+    price: p.price,
+    image: p.image_url ?? "/dishes/bistec-papas.png",
+    description: p.description ?? undefined,
+    category: getCategoryName(p.product_type),
+  };
+}
 
 const MenuPage = () => {
   const router = useRouter();
   const { cartItems, addToCart, updateQuantity, removeItem, setCartOpen, cartOpen } =
     useCart();
+
+  const [dishes, setDishes] = useState<Dish[]>([]);
+  const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedDish, setSelectedDish] = useState<typeof dishes[0] | null>(null);
+  const [selectedDish, setSelectedDish] = useState<Dish | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+
+  // Cargar productos del backend
+  useEffect(() => {
+    productsAPI
+      .getAll()
+      .then((products) => setDishes(products.map(productToDish)))
+      .catch(() => toast.error("No se pudo cargar el menú"))
+      .finally(() => setLoading(false));
+  }, []);
 
   const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
-  const openModal = (dish: typeof dishes[0]) => {
+  const totalProducts = dishes.length;
+  const totalCategories = new Set(dishes.map((d) => d.category)).size;
+
+  const STATS = [
+    { value: String(totalProducts), label: "Platos" },
+    { value: String(totalCategories), label: "Categorías" },
+  ];
+
+  const openModal = (dish: Dish) => {
     setSelectedDish(dish);
     setIsModalOpen(true);
   };
@@ -43,7 +71,8 @@ const MenuPage = () => {
 
   const filteredDishes = dishes.filter((d) => {
     const matchesCategory = !selectedCategory || d.category === selectedCategory;
-    const matchesSearch   = !searchQuery || d.name.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch =
+      !searchQuery || d.name.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesCategory && matchesSearch;
   });
 
@@ -54,14 +83,12 @@ const MenuPage = () => {
 
   return (
     <>
-      {/* ── Contenido del menú ── */}
       <div className="min-h-screen bg-muted px-5 sm:px-8 lg:px-12 py-8">
         <div className="mx-auto max-w-[1200px] flex gap-8 relative">
 
-          {/* Contenido principal */}
           <div className="flex-1 min-w-0">
 
-            {/* Banner estático */}
+            {/* Banner */}
             <div className="relative rounded-2xl overflow-hidden mb-6 h-40">
               <iframe
                 src={VIDEO_SRC}
@@ -111,7 +138,24 @@ const MenuPage = () => {
                   : "Platos populares"}
               </h2>
 
-              {filteredDishes.length === 0 ? (
+              {/* Loading skeletons */}
+              {loading ? (
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+                  {Array.from({ length: 6 }).map((_, i) => (
+                    <div key={i} className="flex flex-col items-center animate-pulse">
+                      <div className="w-44 h-44 rounded-full bg-muted-foreground/10 -mb-20" />
+                      <div className="w-full rounded-2xl bg-muted-foreground/10 pt-24 pb-6 px-5">
+                        <div className="h-5 bg-muted-foreground/20 rounded mb-3 mx-auto w-3/4" />
+                        <div className="h-3 bg-muted-foreground/10 rounded mb-5 mx-auto w-full" />
+                        <div className="flex justify-between items-center">
+                          <div className="h-7 w-16 bg-muted-foreground/20 rounded" />
+                          <div className="w-10 h-10 rounded-full bg-muted-foreground/20" />
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : filteredDishes.length === 0 ? (
                 <div className="text-center py-16 text-muted-foreground">
                   <p className="text-lg font-medium">No se encontraron platos</p>
                   <p className="text-sm mt-1">Intenta con otra búsqueda o categoría</p>
@@ -133,7 +177,6 @@ const MenuPage = () => {
             </div>
           </div>
 
-          {/* Icono flotante de carrito a la derecha */}
           <FloatingCartIcon
             cartCount={cartCount}
             onCartToggle={() => setCartOpen(!cartOpen)}
@@ -141,7 +184,6 @@ const MenuPage = () => {
         </div>
       </div>
 
-      {/* Carrito móvil como sidebar */}
       <CartSidebar
         items={cartItems}
         isOpen={cartOpen}

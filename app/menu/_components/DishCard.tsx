@@ -67,12 +67,12 @@ const DishCard = ({ dish, isActive = false, onAdd, onClick, index = 0 }: DishCar
           {dish.name}
         </h3>
 
-        <p className={`text-sm mb-5 text-center transition-colors ${
+        <p className={`text-xs mb-5 text-center transition-colors line-clamp-2 leading-relaxed ${
           isActive
             ? "text-primary-foreground/80"
             : "text-muted-foreground group-hover:text-primary-foreground/80"
         }`}>
-          {dish.calories} cal · {dish.servings} pers.
+          {dish.description || "Plato del día"}
         </p>
 
         <div className="flex items-center justify-between">

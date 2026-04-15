@@ -9,7 +9,7 @@ interface DishModalProps {
   dish: Dish | null;
   isOpen: boolean;
   onClose: () => void;
-  onAdd: (dish: Dish, ingredients: string[]) => void;
+  onAdd: (dish: Dish) => void;
 }
 
 const DishModal = ({ dish, isOpen, onClose, onAdd }: DishModalProps) => {
@@ -26,7 +26,7 @@ const DishModal = ({ dish, isOpen, onClose, onAdd }: DishModalProps) => {
   };
 
   const handleAdd = () => {
-    onAdd(dish, selectedIngredients.length > 0 ? selectedIngredients : (dish.ingredients || []));
+    onAdd(dish);
     setSelectedIngredients([]);
     onClose();
   };
@@ -83,15 +83,24 @@ const DishModal = ({ dish, isOpen, onClose, onAdd }: DishModalProps) => {
             <div className="p-5 space-y-5">
               {/* Info rápida */}
               <div className="flex items-center gap-3">
-                <div className="flex items-center gap-1.5 text-muted-foreground">
-                  <Flame size={13} className="text-primary" />
-                  <span className="text-xs font-medium">{dish.calories} cal</span>
-                </div>
-                <div className="w-px h-3.5 bg-border" />
-                <div className="flex items-center gap-1.5 text-muted-foreground">
-                  <Users size={13} className="text-primary" />
-                  <span className="text-xs font-medium">{dish.servings} pers.</span>
-                </div>
+                {dish.calories != null && (
+                  <>
+                    <div className="flex items-center gap-1.5 text-muted-foreground">
+                      <Flame size={13} className="text-primary" />
+                      <span className="text-xs font-medium">{dish.calories} cal</span>
+                    </div>
+                    <div className="w-px h-3.5 bg-border" />
+                  </>
+                )}
+                {dish.servings != null && (
+                  <>
+                    <div className="flex items-center gap-1.5 text-muted-foreground">
+                      <Users size={13} className="text-primary" />
+                      <span className="text-xs font-medium">{dish.servings} pers.</span>
+                    </div>
+                    <div className="w-px h-3.5 bg-border" />
+                  </>
+                )}
                 <div className="flex-1" />
                 <span className="text-xl font-bold text-primary">
                   RD$ {(dish.price * 150).toFixed(2)}
