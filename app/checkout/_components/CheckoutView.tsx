@@ -8,6 +8,7 @@ import type { CartItem } from "@/types/menu";
 import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 import { ordersAPI } from "@/lib/api";
+import { getEffectivePrice } from "@/lib/utils";
 
 /* ─── Vista previa de tarjeta ──────────────────────────────────────────────── */
 const CreditCardPreview = ({
@@ -84,7 +85,11 @@ const CheckoutView = ({
   };
 
   const subtotal = cartItems.reduce(
-    (sum, item) => sum + item.dish.price * item.quantity,
+    (sum, item) => sum + getEffectivePrice(item) * item.quantity,
+    0
+  );
+  const ingredientSavings = cartItems.reduce(
+    (sum, item) => sum + (item.dish.price - getEffectivePrice(item)) * item.quantity,
     0
   );
   const discount = 10;
@@ -318,6 +323,11 @@ const CheckoutView = ({
                       <p className="text-xs text-foreground font-medium truncate">
                         {item.dish.name}
                       </p>
+                      {item.removedIngredients && item.removedIngredients.length > 0 && (
+                        <p className="text-[10px] text-destructive truncate mt-0.5">
+                          Sin: {item.removedIngredients.join(", ")}
+                        </p>
+                      )}
                       <div className="flex items-center gap-2 mt-1">
                         <button
                           onClick={() =>
@@ -344,9 +354,16 @@ const CheckoutView = ({
                         </button>
                       </div>
                     </div>
-                    <span className="text-sm font-semibold text-foreground whitespace-nowrap">
-                      RD$ {(item.dish.price * item.quantity * 150).toFixed(2)}
-                    </span>
+                    <div className="text-right flex-shrink-0">
+                      <span className="text-sm font-semibold text-foreground whitespace-nowrap">
+                        RD$ {(getEffectivePrice(item) * item.quantity * 150).toFixed(2)}
+                      </span>
+                      {(item.removedIngredients?.length ?? 0) > 0 && (
+                        <p className="text-[10px] text-muted-foreground line-through">
+                          RD$ {(item.dish.price * item.quantity * 150).toFixed(2)}
+                        </p>
+                      )}
+                    </div>
                   </div>
                 ))
               )}
@@ -359,6 +376,14 @@ const CheckoutView = ({
                   RD$ {(subtotal * 150).toFixed(2)}
                 </span>
               </div>
+              {ingredientSavings > 0 && (
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Ahorro ingredientes</span>
+                  <span className="text-green-600 font-semibold">
+                    - RD$ {(ingredientSavings * 150).toFixed(2)}
+                  </span>
+                </div>
+              )}
               <div className="flex justify-between text-sm items-center">
                 <span className="text-muted-foreground">Código</span>
                 <div className="flex items-center gap-2">
