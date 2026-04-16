@@ -10,7 +10,7 @@ import DishModal from "./_components/DishModal";
 import FloatingCartIcon from "./_components/FloatingCartIcon";
 import CartSidebar from "./_components/CartSidebar";
 import { useCart } from "@/context/CartContext";
-import { productsAPI, type ApiProduct } from "@/lib/api";
+import { productsAPI, getProductIngredients, type ApiProduct } from "@/lib/api";
 import { getCategoryName } from "@/lib/categoryMap";
 import type { Dish } from "@/types/menu";
 
@@ -18,13 +18,15 @@ const VIDEO_SRC =
   "https://www.youtube.com/embed/0Fs-4GiNxQ8?autoplay=1&mute=1&loop=1&playlist=0Fs-4GiNxQ8&start=10&end=6360&controls=0&rel=0&modestbranding=1&playsinline=1";
 
 function productToDish(p: ApiProduct): Dish {
+  const id = p.id ?? 0;
   return {
-    id: p.id ?? 0,
+    id,
     name: p.name,
     price: p.price,
     image: p.image_url ?? "/dishes/bistec-papas.png",
     description: p.description ?? undefined,
     category: getCategoryName(p.product_type),
+    ingredients: getProductIngredients(id),
   };
 }
 
@@ -197,7 +199,7 @@ const MenuPage = () => {
         dish={selectedDish}
         isOpen={isModalOpen}
         onClose={closeModal}
-        onAdd={(dish) => addToCart(dish)}
+        onAdd={(dish, removedIngredients) => addToCart(dish, removedIngredients)}
       />
     </>
   );

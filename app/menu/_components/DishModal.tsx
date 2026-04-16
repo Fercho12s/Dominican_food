@@ -1,24 +1,32 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Plus, Flame, Users } from "lucide-react";
+import { X, Plus, Flame, Users, ChefHat } from "lucide-react";
 import type { Dish } from "@/types/menu";
 
 interface DishModalProps {
   dish: Dish | null;
   isOpen: boolean;
   onClose: () => void;
-  onAdd: (dish: Dish) => void;
+  onAdd: (dish: Dish, removedIngredients: string[]) => void;
 }
 
 const DishModal = ({ dish, isOpen, onClose, onAdd }: DishModalProps) => {
-  const [selectedIngredients, setSelectedIngredients] = useState<string[]>([]);
+  // removedIngredients: los que el usuario NO quiere
+  const [removedIngredients, setRemovedIngredients] = useState<string[]>([]);
+
+  // Resetear selección cada vez que se abre un plato nuevo
+  useEffect(() => {
+    if (isOpen) setRemovedIngredients([]);
+  }, [isOpen, dish?.id]);
 
   if (!dish) return null;
 
+  const hasIngredients = dish.ingredients && dish.ingredients.length > 0;
+
   const toggleIngredient = (ingredient: string) => {
-    setSelectedIngredients((prev) =>
+    setRemovedIngredients((prev) =>
       prev.includes(ingredient)
         ? prev.filter((i) => i !== ingredient)
         : [...prev, ingredient]
@@ -26,10 +34,11 @@ const DishModal = ({ dish, isOpen, onClose, onAdd }: DishModalProps) => {
   };
 
   const handleAdd = () => {
-    onAdd(dish);
-    setSelectedIngredients([]);
+    onAdd(dish, removedIngredients);
     onClose();
   };
+
+  const allIncluded = removedIngredients.length === 0;
 
   return (
     <AnimatePresence>
@@ -115,36 +124,52 @@ const DishModal = ({ dish, isOpen, onClose, onAdd }: DishModalProps) => {
               )}
 
               {/* Ingredientes seleccionables */}
-              {dish.ingredients && dish.ingredients.length > 0 && (
+              {hasIngredients && (
                 <div>
-                  <h3 className="text-xs font-semibold text-foreground mb-2.5">
-                    Personaliza tu plato
-                  </h3>
+                  <div className="flex items-center gap-2 mb-3">
+                    <ChefHat size={14} className="text-primary" />
+                    <h3 className="text-xs font-semibold text-foreground">
+                      Personaliza tu plato
+                    </h3>
+                    <span className="text-[10px] text-muted-foreground ml-auto">
+                      Toca para quitar ingredientes
+                    </span>
+                  </div>
                   <div className="flex flex-wrap gap-2">
-                    {dish.ingredients.map((ingredient) => {
-                      const isSelected = selectedIngredients.includes(ingredient);
+                    {dish.ingredients!.map((ingredient) => {
+                      const isRemoved = removedIngredients.includes(ingredient);
                       return (
                         <button
                           key={ingredient}
                           onClick={() => toggleIngredient(ingredient)}
                           className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-all duration-200 border ${
-                            isSelected
-                              ? "bg-primary text-primary-foreground border-primary shadow-sm"
-                              : "bg-secondary text-foreground border-border/50 hover:border-primary/30"
+                            isRemoved
+                              ? "bg-muted text-muted-foreground border-border/40 line-through opacity-60"
+                              : "bg-primary/10 text-primary border-primary/30 hover:bg-primary/20"
                           }`}
                         >
-                          {ingredient}
-                          {isSelected && (
-                            <span className="w-3.5 h-3.5 rounded-full bg-white/25 flex items-center justify-center">
-                              <svg className="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                          {!isRemoved && (
+                            <span className="w-3.5 h-3.5 rounded-full bg-primary/20 flex items-center justify-center">
+                              <svg className="w-2 h-2 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                               </svg>
                             </span>
                           )}
+                          {isRemoved && (
+                            <span className="w-3.5 h-3.5 rounded-full bg-muted-foreground/20 flex items-center justify-center">
+                              <X size={8} className="text-muted-foreground" />
+                            </span>
+                          )}
+                          {ingredient}
                         </button>
                       );
                     })}
                   </div>
+                  {!allIncluded && (
+                    <p className="text-[10px] text-destructive mt-2">
+                      Sin: {removedIngredients.join(", ")}
+                    </p>
+                  )}
                 </div>
               )}
 
@@ -154,7 +179,9 @@ const DishModal = ({ dish, isOpen, onClose, onAdd }: DishModalProps) => {
                 className="w-full h-11 rounded-xl bg-primary text-primary-foreground font-semibold text-sm flex items-center justify-center gap-2 hover:bg-primary/90 active:scale-[0.98] transition-all"
               >
                 <Plus size={16} />
-                Agregar al carrito
+                {allIncluded
+                  ? "Agregar al carrito"
+                  : `Agregar sin ${removedIngredients.length} ingrediente${removedIngredients.length > 1 ? "s" : ""}`}
               </button>
             </div>
           </motion.div>

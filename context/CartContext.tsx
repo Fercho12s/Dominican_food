@@ -7,7 +7,7 @@ interface CartContextType {
   cartItems: CartItem[];
   cartOpen: boolean;
   setCartOpen: (open: boolean) => void;
-  addToCart: (dish: Dish) => void;
+  addToCart: (dish: Dish, removedIngredients?: string[]) => void;
   updateQuantity: (dishId: number, delta: number) => void;
   removeItem: (dishId: number) => void;
   clearCart: () => void;
@@ -20,19 +20,18 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
 
-  const addToCart = (dish: Dish) => {
+  const addToCart = (dish: Dish, removedIngredients: string[] = []) => {
     setCartItems((prev) => {
       const existing = prev.find((item) => item.dish.id === dish.id);
       if (existing) {
         return prev.map((item) =>
           item.dish.id === dish.id
-            ? { ...item, quantity: item.quantity + 1 }
+            ? { ...item, quantity: item.quantity + 1, removedIngredients }
             : item
         );
       }
-      return [...prev, { dish, quantity: 1 }];
+      return [...prev, { dish, quantity: 1, removedIngredients }];
     });
-    // No abrir carrito automáticamente
   };
 
   const updateQuantity = (dishId: number, delta: number) => {
