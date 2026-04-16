@@ -14,4 +14,5 @@ export interface Dish {
 export interface CartItem {
   dish: Dish;
   quantity: number;
+  removedIngredients?: string[];
 }
