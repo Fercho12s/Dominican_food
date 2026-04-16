@@ -1,9 +1,10 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { MapPin, Menu, X, LogIn, ChefHat } from "lucide-react";
+import { MapPin, Menu, X, LogIn, ChefHat, LogOut, User } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useAuth } from "@/context/AuthContext";
 
 const navItems = [
   { label: "Inicio", href: "/" },
@@ -14,17 +15,29 @@ const navItems = [
 const Header = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [showUserMenu, setShowUserMenu] = useState(false);
   const pathname = usePathname();
+  const { user, logout, isLoading } = useAuth();
+  const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-    };
+    const handleScroll = () => setIsScrolled(window.scrollY > 20);
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setShowUserMenu(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
   const isActive = (href: string) => pathname === href;
+  const userInitial = user?.email?.[0]?.toUpperCase() ?? "U";
 
   return (
     <>
@@ -83,14 +96,64 @@ const Header = () => {
               {/* Divider */}
               <div className="hidden lg:block w-px h-5 bg-border" />
 
-              {/* Login Button - minimalista */}
-              <Link
-                href="/login"
-                className="group flex items-center gap-2 text-sm font-medium text-foreground/80 transition-colors hover:text-[#ff9f03]"
-              >
-                <LogIn size={16} />
-                <span>Login</span>
-              </Link>
+              {/* Auth Section */}
+              {!isLoading && (
+                user ? (
+                  <div className="relative" ref={menuRef}>
+                    <button
+                      onClick={() => setShowUserMenu(!showUserMenu)}
+                      className="flex items-center gap-2 group"
+                      aria-label="Menú de usuario"
+                    >
+                      <div className="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-primary-foreground text-sm font-bold ring-2 ring-primary/20 group-hover:ring-primary/50 transition-all">
+                        {userInitial}
+                      </div>
+                    </button>
+
+                    <AnimatePresence>
+                      {showUserMenu && (
+                        <motion.div
+                          initial={{ opacity: 0, scale: 0.95, y: -4 }}
+                          animate={{ opacity: 1, scale: 1, y: 0 }}
+                          exit={{ opacity: 0, scale: 0.95, y: -4 }}
+                          transition={{ duration: 0.15 }}
+                          className="absolute right-0 top-12 bg-card rounded-2xl shadow-xl border border-border/60 p-3 min-w-[200px] z-50"
+                        >
+                          <div className="flex items-center gap-2.5 px-2 py-2 mb-1">
+                            <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary text-sm font-bold flex-shrink-0">
+                              {userInitial}
+                            </div>
+                            <div className="min-w-0">
+                              <p className="text-xs font-semibold text-foreground truncate">
+                                {user.email?.split("@")[0]}
+                              </p>
+                              <p className="text-[10px] text-muted-foreground truncate">
+                                {user.email}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="border-t border-border/50 my-1.5" />
+                          <button
+                            onClick={() => { logout(); setShowUserMenu(false); }}
+                            className="w-full flex items-center gap-2 px-2 py-2 text-sm text-destructive hover:bg-destructive/10 rounded-xl transition-colors"
+                          >
+                            <LogOut size={14} />
+                            Cerrar sesión
+                          </button>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                ) : (
+                  <Link
+                    href="/login"
+                    className="group flex items-center gap-2 text-sm font-medium text-foreground/80 transition-colors hover:text-[#ff9f03]"
+                  >
+                    <LogIn size={16} />
+                    <span>Login</span>
+                  </Link>
+                )
+              )}
 
               {/* Mobile Menu Toggle */}
               <button
@@ -134,14 +197,32 @@ const Header = () => {
                 </Link>
               ))}
               <div className="mt-3 border-t border-border pt-4">
-                <Link
-                  href="/login"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-medium text-foreground/80 transition-colors hover:text-[#ff9f03]"
-                >
-                  <LogIn size={16} />
-                  <span>Iniciar Sesión</span>
-                </Link>
+                {user ? (
+                  <div>
+                    <div className="flex items-center gap-2.5 px-4 py-2 mb-2">
+                      <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground text-sm font-bold">
+                        {userInitial}
+                      </div>
+                      <p className="text-xs text-foreground truncate">{user.email}</p>
+                    </div>
+                    <button
+                      onClick={() => { logout(); setMobileMenuOpen(false); }}
+                      className="w-full flex items-center justify-center gap-2 rounded-xl py-3 text-sm font-medium text-destructive hover:bg-destructive/10 transition-colors"
+                    >
+                      <LogOut size={16} />
+                      <span>Cerrar sesión</span>
+                    </button>
+                  </div>
+                ) : (
+                  <Link
+                    href="/login"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-medium text-foreground/80 transition-colors hover:text-[#ff9f03]"
+                  >
+                    <LogIn size={16} />
+                    <span>Iniciar Sesión</span>
+                  </Link>
+                )}
               </div>
             </nav>
           </motion.div>
