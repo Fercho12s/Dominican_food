@@ -2,6 +2,7 @@
 
 import { X, Plus, Minus, Trash2 } from "lucide-react";
 import type { CartItem } from "@/types/menu";
+import { getEffectivePrice } from "@/lib/utils";
 
 interface CartSidebarProps {
   items: CartItem[];
@@ -21,7 +22,7 @@ const CartSidebar = ({
   onCheckout,
 }: CartSidebarProps) => {
   const subtotal = items.reduce(
-    (sum, item) => sum + item.dish.price * item.quantity,
+    (sum, item) => sum + getEffectivePrice(item) * item.quantity,
     0
   );
   const discount = 10;
@@ -64,6 +65,11 @@ const CartSidebar = ({
               />
               <div className="flex-1 min-w-0">
                 <p className="text-xs text-foreground font-medium truncate">{item.dish.name}</p>
+                {item.removedIngredients && item.removedIngredients.length > 0 && (
+                  <p className="text-[10px] text-destructive truncate mt-0.5">
+                    Sin: {item.removedIngredients.join(", ")}
+                  </p>
+                )}
                 <div className="flex items-center gap-1.5 mt-1">
                   <button
                     onClick={() =>
@@ -90,9 +96,16 @@ const CartSidebar = ({
                   </button>
                 </div>
               </div>
-              <span className="text-xs font-semibold text-foreground whitespace-nowrap flex-shrink-0">
-                RD$ {(item.dish.price * item.quantity * 150).toFixed(2)}
-              </span>
+              <div className="text-right flex-shrink-0">
+                <span className="text-xs font-semibold text-foreground whitespace-nowrap">
+                  RD$ {(getEffectivePrice(item) * item.quantity * 150).toFixed(2)}
+                </span>
+                {(item.removedIngredients?.length ?? 0) > 0 && (
+                  <p className="text-[9px] text-muted-foreground line-through">
+                    RD$ {(item.dish.price * item.quantity * 150).toFixed(2)}
+                  </p>
+                )}
+              </div>
             </div>
           ))
         )}
