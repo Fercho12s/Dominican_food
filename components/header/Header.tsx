@@ -55,14 +55,9 @@ const Header = () => {
               <div className="flex h-10 w-10 items-center justify-center">
                 <ChefHat size={24} className="text-[#ff9f03]" strokeWidth={1.5} />
               </div>
-              <div className="flex flex-col">
-                <span className="text-lg font-bold tracking-tight text-foreground leading-none">
-                  Aureon
-                </span>
-                <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground leading-none mt-0.5">
-                  Restaurant
-                </span>
-              </div>
+              <span className="text-lg font-bold tracking-tight text-foreground leading-none">
+                Aureon
+              </span>
             </Link>
 
             {/* Desktop Navigation */}

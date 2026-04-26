@@ -16,6 +16,14 @@ export async function GET(req: Request) {
       },
     });
 
+    if (!res.ok) {
+      const error = await res.text().catch(() => `HTTP ${res.status}`);
+      return new Response(
+        JSON.stringify({ error, status: res.status }),
+        { status: res.status, headers: { "Content-Type": "application/json" } }
+      );
+    }
+
     const data = await res.json();
     return new Response(JSON.stringify(data), {
       status: res.status,
@@ -45,6 +53,14 @@ export async function POST(req: Request) {
       },
       body: JSON.stringify(body),
     });
+
+    if (!res.ok) {
+      const error = await res.text().catch(() => `HTTP ${res.status}`);
+      return new Response(
+        JSON.stringify({ error, status: res.status }),
+        { status: res.status, headers: { "Content-Type": "application/json" } }
+      );
+    }
 
     const data = await res.json();
     return new Response(JSON.stringify(data), {

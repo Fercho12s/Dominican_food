@@ -201,8 +201,8 @@ const ValoresSection = () => {
 const GaleriaSection = () => {
   const images = [
     {
-      src: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=600",
-      alt: "Plato saludable",
+      src: "https://images.unsplash.com/photo-1495521821757-a1efb6729352?q=80&w=600",
+      alt: "Comida deliciosa",
       span: "col-span-2 row-span-2",
     },
     {
