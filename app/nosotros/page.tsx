@@ -206,7 +206,7 @@ const GaleriaSection = () => {
       span: "col-span-2 row-span-2",
     },
     {
-      src: "https://images.unsplash.com/photo-1484723492040-a6c85e504942?q=80&w=400",
+      src: "https://images.unsplash.com/photo-1604068549290-dea0e4a305ca?q=80&w=400",
       alt: "Pizza artesanal",
       span: "",
     },
@@ -216,7 +216,7 @@ const GaleriaSection = () => {
       span: "",
     },
     {
-      src: "https://images.unsplash.com/photo-1540189549336-e6e99c367ccfe?q=80&w=400",
+      src: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=400",
       alt: "Ensalada fresca",
       span: "",
     },
