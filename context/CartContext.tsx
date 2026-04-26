@@ -1,13 +1,13 @@
 "use client";
 
 import { createContext, useContext, useState, ReactNode } from "react";
-import { CartItem, Dish } from "@/types/menu";
+import type { CartItem, Dish, Ingredient } from "@/types/menu";
 
 interface CartContextType {
   cartItems: CartItem[];
   cartOpen: boolean;
   setCartOpen: (open: boolean) => void;
-  addToCart: (dish: Dish, removedIngredients?: string[]) => void;
+  addToCart: (dish: Dish, removedIngredients?: Ingredient[], addedIngredients?: Ingredient[]) => void;
   updateQuantity: (dishId: number, delta: number) => void;
   removeItem: (dishId: number) => void;
   clearCart: () => void;
@@ -20,17 +20,21 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
 
-  const addToCart = (dish: Dish, removedIngredients: string[] = []) => {
+  const addToCart = (
+    dish: Dish,
+    removedIngredients: Ingredient[] = [],
+    addedIngredients: Ingredient[] = [],
+  ) => {
     setCartItems((prev) => {
       const existing = prev.find((item) => item.dish.id === dish.id);
       if (existing) {
         return prev.map((item) =>
           item.dish.id === dish.id
-            ? { ...item, quantity: item.quantity + 1, removedIngredients }
+            ? { ...item, quantity: item.quantity + 1, removedIngredients, addedIngredients }
             : item
         );
       }
-      return [...prev, { dish, quantity: 1, removedIngredients }];
+      return [...prev, { dish, quantity: 1, removedIngredients, addedIngredients }];
     });
   };
 

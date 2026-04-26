@@ -67,7 +67,12 @@ const CartSidebar = ({
                 <p className="text-xs text-foreground font-medium truncate">{item.dish.name}</p>
                 {item.removedIngredients && item.removedIngredients.length > 0 && (
                   <p className="text-[10px] text-destructive truncate mt-0.5">
-                    Sin: {item.removedIngredients.join(", ")}
+                    Sin: {item.removedIngredients.map((i) => i.name).join(", ")}
+                  </p>
+                )}
+                {item.addedIngredients && item.addedIngredients.length > 0 && (
+                  <p className="text-[10px] text-orange-500 truncate mt-0.5">
+                    +{item.addedIngredients.map((i) => i.name).join(", ")}
                   </p>
                 )}
                 <div className="flex items-center gap-1.5 mt-1">
@@ -100,7 +105,7 @@ const CartSidebar = ({
                 <span className="text-xs font-semibold text-foreground whitespace-nowrap">
                   RD$ {(getEffectivePrice(item) * item.quantity * 150).toFixed(2)}
                 </span>
-                {(item.removedIngredients?.length ?? 0) > 0 && (
+                {((item.removedIngredients?.length ?? 0) > 0 || (item.addedIngredients?.length ?? 0) > 0) && (
                   <p className="text-[9px] text-muted-foreground line-through">
                     RD$ {(item.dish.price * item.quantity * 150).toFixed(2)}
                   </p>

@@ -1,3 +1,8 @@
+export interface Ingredient {
+  id: number;
+  name: string;
+}
+
 export interface Dish {
   id: number;
   name: string;
@@ -5,7 +10,7 @@ export interface Dish {
   price: number;
   image: string;
   description?: string;
-  ingredients?: string[];
+  ingredients?: Ingredient[];
   // legacy / frontend-only (no están en el backend)
   calories?: number;
   servings?: number;
@@ -14,5 +19,6 @@ export interface Dish {
 export interface CartItem {
   dish: Dish;
   quantity: number;
-  removedIngredients?: string[];
+  removedIngredients?: Ingredient[];
+  addedIngredients?: Ingredient[];
 }

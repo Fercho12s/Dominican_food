@@ -10,23 +10,22 @@ import DishModal from "./_components/DishModal";
 import FloatingCartIcon from "./_components/FloatingCartIcon";
 import CartSidebar from "./_components/CartSidebar";
 import { useCart } from "@/context/CartContext";
-import { productsAPI, getProductIngredients, type ApiProduct } from "@/lib/api";
+import { productsAPI, ingredientsAPI, type ApiProductWithIngredients } from "@/lib/api";
 import { getCategoryName } from "@/lib/categoryMap";
-import type { Dish } from "@/types/menu";
+import type { Dish, Ingredient } from "@/types/menu";
 
 const VIDEO_SRC =
   "https://www.youtube.com/embed/0Fs-4GiNxQ8?autoplay=1&mute=1&loop=1&playlist=0Fs-4GiNxQ8&start=10&end=6360&controls=0&rel=0&modestbranding=1&playsinline=1";
 
-function productToDish(p: ApiProduct): Dish {
-  const id = p.id ?? 0;
+function productToDish(p: ApiProductWithIngredients): Dish {
   return {
-    id,
+    id: p.id ?? 0,
     name: p.name,
     price: p.price,
     image: p.image_url ?? "/dishes/bistec-papas.png",
     description: p.description ?? undefined,
     category: getCategoryName(p.product_type),
-    ingredients: getProductIngredients(id),
+    ingredients: p.ingredients.map((ing) => ({ id: ing.id, name: ing.name })),
   };
 }
 
@@ -36,23 +35,27 @@ const MenuPage = () => {
     useCart();
 
   const [dishes, setDishes] = useState<Dish[]>([]);
+  const [allIngredients, setAllIngredients] = useState<Ingredient[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedDish, setSelectedDish] = useState<Dish | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  // Cargar productos del backend
   useEffect(() => {
-    productsAPI
-      .getAll()
-      .then((products) => setDishes(products.map(productToDish)))
+    Promise.all([
+      productsAPI.getAll(),
+      ingredientsAPI.getAll().catch(() => [] as Ingredient[]),
+    ])
+      .then(([products, ingredients]) => {
+        setDishes(products.map(productToDish));
+        setAllIngredients(ingredients);
+      })
       .catch(() => toast.error("No se pudo cargar el menú"))
       .finally(() => setLoading(false));
   }, []);
 
   const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
-
   const totalProducts = dishes.length;
   const totalCategories = new Set(dishes.map((d) => d.category)).size;
 
@@ -199,7 +202,8 @@ const MenuPage = () => {
         dish={selectedDish}
         isOpen={isModalOpen}
         onClose={closeModal}
-        onAdd={(dish, removedIngredients) => addToCart(dish, removedIngredients)}
+        allIngredients={allIngredients}
+        onAdd={(dish, removed, added) => addToCart(dish, removed, added)}
       />
     </>
   );

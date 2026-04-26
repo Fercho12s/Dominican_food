@@ -1,5 +1,7 @@
 const BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL ?? "https://aureon-restaurant-api.vercel.app";
+  typeof window !== "undefined"
+    ? "/api"
+    : process.env.NEXT_PUBLIC_API_URL ?? "https://aureon-restaurant-api.vercel.app";
 
 // ─── Token storage ────────────────────────────────────────────────────────────
 export const getToken = (): string | null =>
@@ -133,28 +135,23 @@ export const authAPI = {
   getUsers: () => request<UserModel[]>("/auth/users"),
 };
 
-// ─── Ingredients (static map mirroring DB — IDs inserted 2026-04-16) ──────────
+// ─── Ingredients ─────────────────────────────────────────────────────────────
 export interface ApiIngredient {
   id: number;
   name: string;
 }
 
-const PRODUCT_INGREDIENTS: Record<number, string[]> = {
-  1: ["Bistec de res", "Papas al horno", "Aceitunas verdes", "Ajo", "Sal y pimienta", "Sazon dominicano"],
-  2: ["Chuleta de res", "Pure de maiz", "Tomates cherry", "Especias criollas", "Sal y pimienta", "Aceite de oliva"],
-  3: ["Lomo de res", "Papas rusticas", "Romero fresco", "Mantequilla de ajo", "Sal y pimienta", "Hierbas frescas"],
-  4: ["Filete de res", "Pure de papa", "Brocoli", "Pimientos", "Cebolla caramelizada", "Sal y pimienta"],
-  5: ["Pechuga de pollo", "Especias criollas", "Papas fritas", "Ensalada fresca", "Aderezo de limon", "Sal y pimienta"],
-  6: ["Carne criolla", "Arroz blanco", "Habichuelas rojas", "Tostones", "Salsa dominicana", "Especias criollas"],
-};
-
-export function getProductIngredients(productId: number): string[] {
-  return PRODUCT_INGREDIENTS[productId] ?? [];
+export interface ApiProductWithIngredients extends ApiProduct {
+  ingredients: ApiIngredient[];
 }
+
+export const ingredientsAPI = {
+  getAll: () => request<ApiIngredient[]>("/products/ingredients"),
+};
 
 // ─── Products ─────────────────────────────────────────────────────────────────
 export const productsAPI = {
-  getAll: () => request<ApiProduct[]>("/products/"),
+  getAll: () => request<ApiProductWithIngredients[]>("/products/"),
 };
 
 // ─── Orders ───────────────────────────────────────────────────────────────────
