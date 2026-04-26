@@ -201,12 +201,12 @@ const ValoresSection = () => {
 const GaleriaSection = () => {
   const images = [
     {
-      src: "https://images.unsplash.com/photo-1495521821757-a1efb6729352?q=80&w=600",
-      alt: "Comida deliciosa",
+      src: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=600",
+      alt: "Plato saludable",
       span: "col-span-2 row-span-2",
     },
     {
-      src: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?q=80&w=400",
+      src: "https://images.unsplash.com/photo-1484723492040-a6c85e504942?q=80&w=400",
       alt: "Pizza artesanal",
       span: "",
     },
