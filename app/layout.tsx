@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import { Toaster } from "sonner";
 import { AuthProvider } from "@/context/AuthContext";
 import { CartProvider } from "@/context/CartContext";
+import { UserProfileProvider } from "@/context/UserProfileContext";
 import Header from "@/components/header/Header";
 import "./globals.css";
 
@@ -25,11 +26,13 @@ export default function RootLayout({
     <html lang="es">
       <body className={`${inter.className} ${inter.variable} antialiased`}>
         <AuthProvider>
-          <CartProvider>
-            <Header />
-            <main className="pt-20">{children}</main>
-            <Toaster position="top-right" richColors />
-          </CartProvider>
+          <UserProfileProvider>
+            <CartProvider>
+              <Header />
+              <main className="pt-20">{children}</main>
+              <Toaster position="top-right" richColors />
+            </CartProvider>
+          </UserProfileProvider>
         </AuthProvider>
       </body>
     </html>

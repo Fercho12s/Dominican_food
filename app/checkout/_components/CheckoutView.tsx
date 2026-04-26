@@ -1,14 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { ArrowLeft, Store, Truck, Plus, Minus, Trash2, Wifi, Loader2 } from "lucide-react";
+import { ArrowLeft, Store, Truck, Plus, Minus, Trash2, Wifi, Loader2, Save } from "lucide-react";
 import type { CartItem } from "@/types/menu";
 import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
+import { useUserProfile } from "@/context/UserProfileContext";
 import { ordersAPI } from "@/lib/api";
 import { getEffectivePrice } from "@/lib/utils";
+import type { UserProfile, Invoice } from "@/types/user";
+import InvoiceView from "./InvoiceView";
 
 /* ─── Vista previa de tarjeta ──────────────────────────────────────────────── */
 const CreditCardPreview = ({
@@ -63,10 +66,13 @@ const CheckoutView = ({
   const router = useRouter();
   const { user } = useAuth();
   const { clearCart } = useCart();
+  const { profile, saveProfile } = useUserProfile();
 
   const [deliveryMethod, setDeliveryMethod] = useState<"store" | "delivery">("delivery");
   const [discountCode, setDiscountCode] = useState("");
   const [paying, setPaying] = useState(false);
+  const [saveProfileCheckbox, setSaveProfileCheckbox] = useState(false);
+  const [invoice, setInvoice] = useState<Invoice | null>(null);
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -80,6 +86,27 @@ const CheckoutView = ({
     ccv: "",
   });
 
+  // Auto-llenar con datos del perfil guardado
+  useEffect(() => {
+    if (profile) {
+      setFormData((prev) => ({
+        ...prev,
+        firstName: profile.firstName,
+        lastName: profile.lastName,
+        phone: profile.phone,
+        email: profile.email,
+        city: profile.city,
+        address: profile.address,
+        postalCode: profile.postalCode,
+      }));
+    } else if (user?.email) {
+      setFormData((prev) => ({
+        ...prev,
+        email: user.email || "",
+      }));
+    }
+  }, [profile, user]);
+
   const handleChange = (field: string, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
@@ -88,7 +115,8 @@ const CheckoutView = ({
     (sum, item) => sum + getEffectivePrice(item) * item.quantity,
     0
   );
-  const ingredientSavings = cartItems.reduce(
+  // positivo = ahorro (quitaron), negativo = extra (añadieron)
+  const ingredientDelta = cartItems.reduce(
     (sum, item) => sum + (item.dish.price - getEffectivePrice(item)) * item.quantity,
     0
   );
@@ -106,6 +134,17 @@ const CheckoutView = ({
       return;
     }
 
+    // Validar campos requeridos
+    if (!formData.firstName || !formData.phone || !formData.email) {
+      toast.error("Por favor completa: nombre, teléfono y email");
+      return;
+    }
+
+    if (deliveryMethod === "delivery" && (!formData.address || !formData.city)) {
+      toast.error("Por favor completa la dirección de entrega");
+      return;
+    }
+
     // Construir array de IDs (repetido por cantidad)
     const productIds = cartItems.flatMap((item) =>
       Array<number>(item.quantity).fill(item.dish.id)
@@ -113,10 +152,57 @@ const CheckoutView = ({
 
     try {
       setPaying(true);
+
+      // Crear orden en backend
       const res = await ordersAPI.create(user.numericId, productIds);
+
+      // Guardar perfil si está marcado el checkbox
+      if (saveProfileCheckbox) {
+        const newProfile: UserProfile = {
+          firstName: formData.firstName,
+          lastName: formData.lastName,
+          phone: formData.phone,
+          email: formData.email,
+          city: formData.city,
+          address: formData.address,
+          postalCode: formData.postalCode,
+        };
+        saveProfile(newProfile);
+      }
+
+      // Crear objeto de factura
+      const newInvoice: Invoice = {
+        id: `INV-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+        orderId: res.order?.id ?? null,
+        userId: user.numericId,
+        userEmail: user.email || "",
+        profile: {
+          firstName: formData.firstName,
+          lastName: formData.lastName,
+          phone: formData.phone,
+          email: formData.email,
+          city: formData.city,
+          address: formData.address,
+          postalCode: formData.postalCode,
+        },
+        items: cartItems.map((item) => ({
+          name: item.dish.name,
+          quantity: item.quantity,
+          price: getEffectivePrice(item),
+          removed: item.removedIngredients?.map((i) => i.name),
+          added: item.addedIngredients?.map((i) => i.name),
+        })),
+        subtotal,
+        discount,
+        discountAmount: subtotal * (discount / 100),
+        total,
+        deliveryMethod,
+        createdAt: new Date(),
+      };
+
+      setInvoice(newInvoice);
       clearCart();
-      toast.success(res.message || "¡Pedido realizado con éxito!");
-      router.push("/menu");
+      toast.success("¡Pedido realizado con éxito!");
     } catch (err) {
       toast.error(
         err instanceof Error ? err.message : "Error al procesar el pedido"
@@ -125,6 +211,20 @@ const CheckoutView = ({
       setPaying(false);
     }
   };
+
+  // Si hay factura, mostrarla
+  if (invoice) {
+    return (
+      <div className="min-h-screen bg-muted">
+        <InvoiceView
+          invoice={invoice}
+          onClose={() => {
+            router.push("/menu");
+          }}
+        />
+      </div>
+    );
+  }
 
   const inputClass =
     "w-full mt-1 px-4 py-3 rounded-xl border border-border bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30";
@@ -193,15 +293,33 @@ const CheckoutView = ({
 
             {/* Datos de contacto */}
             <section className="mb-8">
-              <h2 className="text-sm font-semibold text-foreground mb-4">Datos de contacto</h2>
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-sm font-semibold text-foreground">Datos de contacto</h2>
+                {profile && (
+                  <span className="text-xs text-green-600 font-medium flex items-center gap-1">
+                    <Save className="w-3 h-3" />
+                    Datos guardados
+                  </span>
+                )}
+              </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className={labelClass}>Nombre completo</label>
+                  <label className={labelClass}>Nombre</label>
                   <input
                     type="text"
                     value={formData.firstName}
                     onChange={(e) => handleChange("firstName", e.target.value)}
-                    placeholder="Fernando Holguin"
+                    placeholder="Fernando"
+                    className={inputClass}
+                  />
+                </div>
+                <div>
+                  <label className={labelClass}>Apellido</label>
+                  <input
+                    type="text"
+                    value={formData.lastName}
+                    onChange={(e) => handleChange("lastName", e.target.value)}
+                    placeholder="Holguin"
                     className={inputClass}
                   />
                 </div>
@@ -257,7 +375,7 @@ const CheckoutView = ({
 
             {/* Dirección */}
             {deliveryMethod === "delivery" && (
-              <section>
+              <section className="mb-8">
                 <h2 className="text-sm font-semibold text-foreground mb-4">Datos de entrega</h2>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
@@ -293,6 +411,23 @@ const CheckoutView = ({
                 </div>
               </section>
             )}
+
+            {/* Checkbox guardar perfil */}
+            {user && (
+              <section className="mb-8 bg-secondary/40 rounded-xl p-4">
+                <label className="flex items-center gap-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={saveProfileCheckbox}
+                    onChange={(e) => setSaveProfileCheckbox(e.target.checked)}
+                    className="w-4 h-4 rounded border-border cursor-pointer"
+                  />
+                  <span className="text-sm text-foreground">
+                    Guardar datos para próximas compras
+                  </span>
+                </label>
+              </section>
+            )}
           </div>
 
           {/* ── Resumen del carrito ── */}
@@ -325,7 +460,12 @@ const CheckoutView = ({
                       </p>
                       {item.removedIngredients && item.removedIngredients.length > 0 && (
                         <p className="text-[10px] text-destructive truncate mt-0.5">
-                          Sin: {item.removedIngredients.join(", ")}
+                          Sin: {item.removedIngredients.map((i) => i.name).join(", ")}
+                        </p>
+                      )}
+                      {item.addedIngredients && item.addedIngredients.length > 0 && (
+                        <p className="text-[10px] text-orange-500 truncate mt-0.5">
+                          +{item.addedIngredients.map((i) => i.name).join(", ")}
                         </p>
                       )}
                       <div className="flex items-center gap-2 mt-1">
@@ -358,7 +498,7 @@ const CheckoutView = ({
                       <span className="text-sm font-semibold text-foreground whitespace-nowrap">
                         RD$ {(getEffectivePrice(item) * item.quantity * 150).toFixed(2)}
                       </span>
-                      {(item.removedIngredients?.length ?? 0) > 0 && (
+                      {((item.removedIngredients?.length ?? 0) > 0 || (item.addedIngredients?.length ?? 0) > 0) && (
                         <p className="text-[10px] text-muted-foreground line-through">
                           RD$ {(item.dish.price * item.quantity * 150).toFixed(2)}
                         </p>
@@ -376,11 +516,14 @@ const CheckoutView = ({
                   RD$ {(subtotal * 150).toFixed(2)}
                 </span>
               </div>
-              {ingredientSavings > 0 && (
+              {ingredientDelta !== 0 && (
                 <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Ahorro ingredientes</span>
-                  <span className="text-green-600 font-semibold">
-                    - RD$ {(ingredientSavings * 150).toFixed(2)}
+                  <span className="text-muted-foreground">
+                    {ingredientDelta > 0 ? "Ahorro ingredientes" : "Extra ingredientes"}
+                  </span>
+                  <span className={ingredientDelta > 0 ? "text-green-600 font-semibold" : "text-orange-500 font-semibold"}>
+                    {ingredientDelta > 0 ? "- " : "+ "}
+                    RD$ {Math.abs(ingredientDelta * 150).toFixed(2)}
                   </span>
                 </div>
               )}
