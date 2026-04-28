@@ -1,6 +1,6 @@
 "use client";
 
-import { ReactNode } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
 import AdminSidebar from "@/components/admin/AdminSidebar";
@@ -8,22 +8,25 @@ import AdminSidebar from "@/components/admin/AdminSidebar";
 export default function AdminLayout({ children }: { children: ReactNode }) {
   const { user, isLoading } = useAuth();
   const router = useRouter();
+  const [mounted, setMounted] = useState(false);
 
-  if (!isLoading && !user) {
-    router.push("/login");
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="text-lg">Redirigiendo a login...</div>
-      </div>
-    );
-  }
+  useEffect(() => {
+    setMounted(true);
+    if (!isLoading && !user) {
+      router.push("/login");
+    }
+  }, [user, isLoading, router]);
 
-  if (isLoading) {
+  if (!mounted || isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-lg">Cargando...</div>
       </div>
     );
+  }
+
+  if (!user) {
+    return null;
   }
 
   return (
