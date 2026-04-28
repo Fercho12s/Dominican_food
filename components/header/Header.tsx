@@ -5,7 +5,8 @@ import { MapPin, Menu, X, LogIn, ChefHat, LogOut, User, LayoutDashboard } from "
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { isAdmin } from "@/lib/admin";
+
+const ADMIN_URL = process.env.NEXT_PUBLIC_ADMIN_URL || "http://localhost:5173";
 
 const navItems = [
   { label: "Inicio", href: "/" },
@@ -79,23 +80,18 @@ const Header = () => {
                   )}
                 </Link>
               ))}
-              {user && isAdmin(user.email) && (
+              {user && (
                 <>
                   <div className="h-6 w-px bg-border" />
-                  <Link
-                    href="/admin"
+                  <a
+                    href={ADMIN_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="relative py-2 text-sm font-medium text-[#ff9f03] transition-colors duration-300 hover:text-[#ff9f03]/80 flex items-center gap-1.5"
                   >
                     <LayoutDashboard size={16} />
                     Admin
-                    {(pathname.startsWith("/admin")) && (
-                      <motion.div
-                        layoutId="adminUnderline"
-                        className="absolute -bottom-0.5 left-0 h-0.5 w-full bg-[#ff9f03]"
-                        transition={{ type: "spring", bounce: 0.2, duration: 0.5 }}
-                      />
-                    )}
-                  </Link>
+                  </a>
                 </>
               )}
             </nav>
@@ -211,23 +207,18 @@ const Header = () => {
                   )}
                 </Link>
               ))}
-              {user && isAdmin(user.email) && (
+              {user && (
                 <>
                   <div className="my-1 border-t border-border" />
-                  <Link
-                    href="/admin"
+                  <a
+                    href={ADMIN_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     onClick={() => setMobileMenuOpen(false)}
-                    className={`flex items-center justify-between rounded-xl px-4 py-3 text-left text-sm font-medium transition-all ${
-                      pathname.startsWith("/admin")
-                        ? "text-[#ff9f03]"
-                        : "text-foreground/70 hover:bg-secondary hover:text-foreground"
-                    }`}
+                    className="flex items-center justify-between rounded-xl px-4 py-3 text-left text-sm font-medium transition-all text-[#ff9f03] hover:bg-secondary/50"
                   >
                     <span className="flex items-center gap-2"><LayoutDashboard size={14} />Admin</span>
-                    {pathname.startsWith("/admin") && (
-                      <div className="h-1 w-6 rounded-full bg-[#ff9f03]" />
-                    )}
-                  </Link>
+                  </a>
                 </>
               )}
               <div className="mt-3 border-t border-border pt-4">

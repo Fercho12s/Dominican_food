@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# admin app
+/apps/aureon-admin/node_modules
+/apps/aureon-admin/dist
