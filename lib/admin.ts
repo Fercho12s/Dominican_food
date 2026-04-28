@@ -13,7 +13,7 @@ export function isAdmin(email?: string | null): boolean {
 
 export const ADMIN_NAV_ITEMS = [
   { href: '/admin', label: 'Dashboard', icon: 'LayoutDashboard' },
-  { href: '/admin/menu', label: 'Menú', icon: 'UtensilsCrossed' },
+  { href: '/admin/productos', label: 'Productos', icon: 'UtensilsCrossed' },
   { href: '/admin/products-types', label: 'Tipos', icon: 'Tags' },
   { href: '/admin/ingredients', label: 'Ingredientes', icon: 'Tablets' },
   { href: '/admin/orders', label: 'Órdenes', icon: 'ClipboardList' },
