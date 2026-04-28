@@ -1,16 +1,256 @@
 "use client";
 
-const ADMIN_URL = process.env.NEXT_PUBLIC_ADMIN_URL || "http://localhost:5173";
+import { useEffect, useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  productsAPI,
+  ingredientsAPI,
+  productTypesAPI,
+  ordersAPI,
+  ApiProduct,
+  ApiIngredient,
+  ApiProductType,
+  ApiOrderWithProducts,
+} from "@/lib/api";
+import { AlertCircle, Loader2 } from "lucide-react";
 
-export default function AdminPage() {
+const statusLabels: Record<number, { label: string; color: string }> = {
+  0: { label: "Pendiente", color: "bg-amber-100 text-amber-800" },
+  1: { label: "En preparación", color: "bg-blue-100 text-blue-800" },
+  2: { label: "Listo", color: "bg-green-100 text-green-800" },
+  3: { label: "Entregado", color: "bg-slate-100 text-slate-800" },
+  4: { label: "Cancelado", color: "bg-red-100 text-red-800" },
+};
+
+export default function AdminDashboard() {
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const [products, setProducts] = useState<ApiProduct[]>([]);
+  const [ingredients, setIngredients] = useState<ApiIngredient[]>([]);
+  const [types, setTypes] = useState<ApiProductType[]>([]);
+  const [orders, setOrders] = useState<ApiOrderWithProducts[]>([]);
+
+  useEffect(() => {
+    const loadData = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+
+        const [productsData, ingredientsData, typesData, ordersData] =
+          await Promise.all([
+            productsAPI.getAll(),
+            ingredientsAPI.getAll(),
+            productTypesAPI.getAll(),
+            ordersAPI.getAll(),
+          ]);
+
+        setProducts(productsData);
+        setIngredients(ingredientsData);
+        setTypes(typesData);
+        setOrders(ordersData);
+      } catch (err) {
+        setError(
+          err instanceof Error ? err.message : "Error al cargar los datos"
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadData();
+  }, []);
+
+  const lowStockProducts = products.filter((p) => p.stock < 10);
+  const pendingOrders = orders.filter((o) => o.status === 0);
+  const totalInventoryValue = products.reduce(
+    (sum, p) => sum + (p.price * p.stock),
+    0
+  );
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <div className="flex flex-col items-center gap-3">
+          <Loader2 className="animate-spin text-[#ff9f03]" size={32} />
+          <p className="text-muted-foreground">Cargando datos...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="w-full h-screen">
-      <iframe
-        src={ADMIN_URL}
-        title="Admin Panel"
-        className="w-full h-full border-none"
-        allow="same-origin"
-      />
+    <div className="space-y-8">
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+        <p className="text-muted-foreground mt-2">
+          Resumen general de tu restaurante
+        </p>
+      </div>
+
+      {error && (
+        <div className="rounded-lg border border-destructive/20 bg-destructive/10 p-4 flex gap-3">
+          <AlertCircle className="text-destructive shrink-0" size={20} />
+          <div className="text-sm text-destructive">{error}</div>
+        </div>
+      )}
+
+      {/* KPI Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">
+              Total Productos
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{products.length}</div>
+            <p className="text-xs text-muted-foreground mt-1">
+              Productos activos
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">
+              Órdenes Pendientes
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{pendingOrders.length}</div>
+            <p className="text-xs text-muted-foreground mt-1">
+              Esperando preparación
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">
+              Total Ingredientes
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{ingredients.length}</div>
+            <p className="text-xs text-muted-foreground mt-1">
+              Ingredientes disponibles
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Tipos</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{types.length}</div>
+            <p className="text-xs text-muted-foreground mt-1">
+              Categorías de comida
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Últimas Órdenes */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">Últimas Órdenes</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {orders.length === 0 ? (
+              <p className="text-sm text-muted-foreground py-4 text-center">
+                No hay órdenes
+              </p>
+            ) : (
+              <div className="space-y-3">
+                {orders.slice(0, 5).map((order) => {
+                  const status = statusLabels[order.status] || {
+                    label: "Desconocido",
+                    color: "bg-gray-100 text-gray-800",
+                  };
+                  return (
+                    <div
+                      key={order.id}
+                      className="flex items-center justify-between border-b pb-3 last:border-0"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium">
+                          Orden #{order.id}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {order.order_products.length} items
+                        </p>
+                      </div>
+                      <Badge className={status.color}>
+                        {status.label}
+                      </Badge>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Bajo Stock */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">Productos Bajo Stock</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {lowStockProducts.length === 0 ? (
+              <p className="text-sm text-muted-foreground py-4 text-center">
+                Todos los productos tienen stock suficiente
+              </p>
+            ) : (
+              <div className="space-y-3">
+                {lowStockProducts.slice(0, 5).map((product) => (
+                  <div
+                    key={product.id}
+                    className="flex items-center justify-between border-b pb-3 last:border-0"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium truncate">
+                        {product.name}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        Stock: {product.stock} unidades
+                      </p>
+                    </div>
+                    <Badge variant="destructive">Bajo</Badge>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Valor Total de Inventario */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Valor del Inventario</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="text-3xl font-bold text-[#ff9f03]">
+            RD${totalInventoryValue.toFixed(2)}
+          </div>
+          <p className="text-sm text-muted-foreground mt-2">
+            Suma de (precio × stock) de todos los productos
+          </p>
+        </CardContent>
+      </Card>
     </div>
   );
 }

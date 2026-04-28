@@ -149,13 +149,88 @@ export interface ApiProductWithIngredients extends ApiProduct {
   ingredients: ApiIngredient[];
 }
 
+export interface ApiProductType {
+  id: number;
+  name: string;
+}
+
+export interface CreateProductPayload {
+  name: string;
+  price: number;
+  stock: number;
+  product_type: number;
+  image_url: string | null;
+  description: string | null;
+  ingredients?: number[];
+}
+
+export interface UpdateProductPayload extends CreateProductPayload {
+  id: number;
+}
+
 export const ingredientsAPI = {
   getAll: () => request<ApiIngredient[]>("/products/ingredients"),
+
+  create: (name: string) =>
+    request<ApiIngredient>("/products/ingredients", {
+      method: "POST",
+      body: JSON.stringify({ name }),
+    }),
+
+  update: (id: number, name: string) =>
+    request<ApiIngredient>(`/products/ingredients/${id}`, {
+      method: "PUT",
+      body: JSON.stringify({ name }),
+    }),
+
+  delete: (id: number) =>
+    request<void>(`/products/ingredients/${id}`, {
+      method: "DELETE",
+    }),
 };
 
 // ─── Products ─────────────────────────────────────────────────────────────────
 export const productsAPI = {
   getAll: () => request<ApiProductWithIngredients[]>("/products/"),
+
+  create: (data: CreateProductPayload) =>
+    request<ApiProduct>("/products/", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  update: (id: number, data: CreateProductPayload) =>
+    request<ApiProduct>(`/products/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(data),
+    }),
+
+  delete: (id: number) =>
+    request<void>(`/products/${id}`, {
+      method: "DELETE",
+    }),
+};
+
+// ─── Product Types ────────────────────────────────────────────────────────────
+export const productTypesAPI = {
+  getAll: () => request<ApiProductType[]>("/products/types"),
+
+  create: (name: string) =>
+    request<ApiProductType>("/products/types", {
+      method: "POST",
+      body: JSON.stringify({ name }),
+    }),
+
+  update: (id: number, name: string) =>
+    request<ApiProductType>(`/products/types/${id}`, {
+      method: "PUT",
+      body: JSON.stringify({ name }),
+    }),
+
+  delete: (id: number) =>
+    request<void>(`/products/types/${id}`, {
+      method: "DELETE",
+    }),
 };
 
 // ─── Orders ───────────────────────────────────────────────────────────────────
@@ -167,4 +242,10 @@ export const ordersAPI = {
     }),
 
   getAll: () => request<ApiOrderWithProducts[]>("/orders/"),
+
+  updateStatus: (id: number, status: number) =>
+    request<ApiOrder>(`/orders/${id}`, {
+      method: "PUT",
+      body: JSON.stringify({ status }),
+    }),
 };
