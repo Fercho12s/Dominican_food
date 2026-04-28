@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import SearchBar from "./_components/SearchBar";
@@ -10,15 +10,34 @@ import DishModal from "./_components/DishModal";
 import FloatingCartIcon from "./_components/FloatingCartIcon";
 import CartSidebar from "./_components/CartSidebar";
 import { useCart } from "@/context/CartContext";
-import { productsAPI, ingredientsAPI, type ApiProductWithIngredients } from "@/lib/api";
 import { getCategoryName } from "@/lib/categoryMap";
+import { useMenuData } from "@/hooks/useMenuData";
+import { useDebounce } from "@/hooks/useDebounce";
 import type { Dish, Ingredient } from "@/types/menu";
+import type { ApiProductWithIngredients } from "@/lib/api";
 
 const VIDEO_SRC =
   "https://www.youtube.com/embed/0Fs-4GiNxQ8?autoplay=1&mute=1&loop=1&playlist=0Fs-4GiNxQ8&start=10&end=6360&controls=0&rel=0&modestbranding=1&playsinline=1";
 
-function productToDish(p: ApiProductWithIngredients): Dish {
-  return {
+const MenuPage = () => {
+  const router = useRouter();
+  const { cartItems, addToCart, updateQuantity, removeItem, setCartOpen, cartOpen } =
+    useCart();
+
+  const { products, ingredients, loading, error } = useMenuData();
+
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedDish, setSelectedDish] = useState<Dish | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const debouncedSearch = useDebounce(searchQuery, 300);
+
+  if (error) {
+    toast.error("No se pudo cargar el menú");
+  }
+
+  const productToDish = useCallback((p: ApiProductWithIngredients): Dish => ({
     id: p.id ?? 0,
     name: p.name,
     price: p.price,
@@ -26,65 +45,56 @@ function productToDish(p: ApiProductWithIngredients): Dish {
     description: p.description ?? undefined,
     category: getCategoryName(p.product_type),
     ingredients: p.ingredients.map((ing) => ({ id: ing.id, name: ing.name })),
-  };
-}
+  }), []);
 
-const MenuPage = () => {
-  const router = useRouter();
-  const { cartItems, addToCart, updateQuantity, removeItem, setCartOpen, cartOpen } =
-    useCart();
+  const dishes = useMemo(() => products.map(productToDish), [products, productToDish]);
+  const allIngredients = ingredients;
 
-  const [dishes, setDishes] = useState<Dish[]>([]);
-  const [allIngredients, setAllIngredients] = useState<Ingredient[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedDish, setSelectedDish] = useState<Dish | null>(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const cartCount = useMemo(
+    () => cartItems.reduce((sum, item) => sum + item.quantity, 0),
+    [cartItems]
+  );
 
-  useEffect(() => {
-    Promise.all([
-      productsAPI.getAll(),
-      ingredientsAPI.getAll().catch(() => [] as Ingredient[]),
-    ])
-      .then(([products, ingredients]) => {
-        setDishes(products.map(productToDish));
-        setAllIngredients(ingredients);
-      })
-      .catch(() => toast.error("No se pudo cargar el menú"))
-      .finally(() => setLoading(false));
-  }, []);
-
-  const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
   const totalProducts = dishes.length;
-  const totalCategories = new Set(dishes.map((d) => d.category)).size;
 
-  const STATS = [
-    { value: String(totalProducts), label: "Platos" },
-    { value: String(totalCategories), label: "Categorías" },
-  ];
+  const totalCategories = useMemo(
+    () => new Set(dishes.map((d) => d.category)).size,
+    [dishes]
+  );
 
-  const openModal = (dish: Dish) => {
+  const STATS = useMemo(
+    () => [
+      { value: String(totalProducts), label: "Platos" },
+      { value: String(totalCategories), label: "Categorías" },
+    ],
+    [totalProducts, totalCategories]
+  );
+
+  const openModal = useCallback((dish: Dish) => {
     setSelectedDish(dish);
     setIsModalOpen(true);
-  };
+  }, []);
 
-  const closeModal = () => {
+  const closeModal = useCallback(() => {
     setIsModalOpen(false);
     setSelectedDish(null);
-  };
+  }, []);
 
-  const filteredDishes = dishes.filter((d) => {
-    const matchesCategory = !selectedCategory || d.category === selectedCategory;
-    const matchesSearch =
-      !searchQuery || d.name.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesCategory && matchesSearch;
-  });
+  const filteredDishes = useMemo(
+    () =>
+      dishes.filter((d) => {
+        const matchesCategory = !selectedCategory || d.category === selectedCategory;
+        const matchesSearch =
+          !debouncedSearch || d.name.toLowerCase().includes(debouncedSearch.toLowerCase());
+        return matchesCategory && matchesSearch;
+      }),
+    [dishes, selectedCategory, debouncedSearch]
+  );
 
-  const handleCheckout = () => {
+  const handleCheckout = useCallback(() => {
     setCartOpen(false);
     router.push("/checkout");
-  };
+  }, [setCartOpen, router]);
 
   return (
     <>

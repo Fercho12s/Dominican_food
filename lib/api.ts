@@ -1,7 +1,5 @@
 const BASE_URL =
-  typeof window !== "undefined"
-    ? "/api"
-    : process.env.NEXT_PUBLIC_API_URL ?? "https://aureon-restaurant-api.vercel.app";
+  process.env.NEXT_PUBLIC_API_URL ?? "https://aureon-restaurant-api.vercel.app";
 
 // ─── Token storage ────────────────────────────────────────────────────────────
 export const getToken = (): string | null =>

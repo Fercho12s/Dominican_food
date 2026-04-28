@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState, ReactNode } from "react";
+import { createContext, useContext, useState, useCallback, useMemo, ReactNode } from "react";
 import type { CartItem, Dish, Ingredient } from "@/types/menu";
 
 interface CartContextType {
@@ -20,25 +20,28 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
 
-  const addToCart = (
-    dish: Dish,
-    removedIngredients: Ingredient[] = [],
-    addedIngredients: Ingredient[] = [],
-  ) => {
-    setCartItems((prev) => {
-      const existing = prev.find((item) => item.dish.id === dish.id);
-      if (existing) {
-        return prev.map((item) =>
-          item.dish.id === dish.id
-            ? { ...item, quantity: item.quantity + 1, removedIngredients, addedIngredients }
-            : item
-        );
-      }
-      return [...prev, { dish, quantity: 1, removedIngredients, addedIngredients }];
-    });
-  };
+  const addToCart = useCallback(
+    (
+      dish: Dish,
+      removedIngredients: Ingredient[] = [],
+      addedIngredients: Ingredient[] = [],
+    ) => {
+      setCartItems((prev) => {
+        const existing = prev.find((item) => item.dish.id === dish.id);
+        if (existing) {
+          return prev.map((item) =>
+            item.dish.id === dish.id
+              ? { ...item, quantity: item.quantity + 1, removedIngredients, addedIngredients }
+              : item
+          );
+        }
+        return [...prev, { dish, quantity: 1, removedIngredients, addedIngredients }];
+      });
+    },
+    []
+  );
 
-  const updateQuantity = (dishId: number, delta: number) => {
+  const updateQuantity = useCallback((dishId: number, delta: number) => {
     setCartItems((prev) =>
       prev.map((item) =>
         item.dish.id === dishId
@@ -46,18 +49,21 @@ export function CartProvider({ children }: { children: ReactNode }) {
           : item
       )
     );
-  };
+  }, []);
 
-  const removeItem = (dishId: number) => {
+  const removeItem = useCallback((dishId: number) => {
     setCartItems((prev) => prev.filter((item) => item.dish.id !== dishId));
-  };
+  }, []);
 
-  const clearCart = () => {
+  const clearCart = useCallback(() => {
     setCartItems([]);
     setCartOpen(false);
-  };
+  }, []);
 
-  const totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+  const totalItems = useMemo(
+    () => cartItems.reduce((sum, item) => sum + item.quantity, 0),
+    [cartItems]
+  );
 
   return (
     <CartContext.Provider

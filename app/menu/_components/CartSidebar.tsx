@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import { X, Plus, Minus, Trash2 } from "lucide-react";
 import type { CartItem } from "@/types/menu";
 import { getEffectivePrice } from "@/lib/utils";
@@ -21,12 +22,21 @@ const CartSidebar = ({
   onRemoveItem,
   onCheckout,
 }: CartSidebarProps) => {
-  const subtotal = items.reduce(
-    (sum, item) => sum + getEffectivePrice(item) * item.quantity,
-    0
+  const subtotal = useMemo(
+    () =>
+      items.reduce(
+        (sum, item) => sum + getEffectivePrice(item) * item.quantity,
+        0
+      ),
+    [items]
   );
+
   const discount = 10;
-  const total = subtotal - subtotal * (discount / 100);
+
+  const total = useMemo(
+    () => subtotal - subtotal * (discount / 100),
+    [subtotal]
+  );
 
   if (!isOpen) return null;
 

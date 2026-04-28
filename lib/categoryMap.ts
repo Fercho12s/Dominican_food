@@ -1,20 +1,35 @@
-/**
- * Mapeo de product_type ID → nombre de categoría
- * Estos IDs son asignados por la base de datos al correr el seed.
- * Si el seed asigna IDs distintos, actualiza este mapa con los valores del output.
- * Orden del seed: Carnes=1, Pizza=2, Pollo=3, Sandwich=4,
- *                 Pescado=5, Ensalada=6, Postres=7, Ofertas=8
- */
-export const CATEGORY_MAP: Record<number, string> = {
-  1: "Carnes",
-  2: "Pizza",
-  3: "Pollo",
-  4: "Sandwich",
-  5: "Pescado",
-  6: "Ensalada",
-  7: "Postres",
-  8: "Ofertas",
-};
+import {
+  Beef,
+  Pizza,
+  UtensilsCrossed,
+  Sandwich,
+  Fish,
+  Salad,
+  CakeSlice,
+  Gift,
+  type LucideIcon,
+} from "lucide-react";
+
+export interface CategoryDefinition {
+  id: number;
+  name: string;
+  icon: LucideIcon;
+}
+
+export const CATEGORIES: CategoryDefinition[] = [
+  { id: 1, name: "Carnes", icon: Beef },
+  { id: 2, name: "Pizza", icon: Pizza },
+  { id: 3, name: "Pollo", icon: UtensilsCrossed },
+  { id: 4, name: "Sandwich", icon: Sandwich },
+  { id: 5, name: "Pescado", icon: Fish },
+  { id: 6, name: "Ensalada", icon: Salad },
+  { id: 7, name: "Postres", icon: CakeSlice },
+  { id: 8, name: "Ofertas", icon: Gift },
+];
+
+export const CATEGORY_MAP: Record<number, string> = Object.fromEntries(
+  CATEGORIES.map((c) => [c.id, c.name])
+);
 
 export function getCategoryName(typeId: number | null): string {
   if (typeId === null) return "Otros";
