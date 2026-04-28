@@ -1,11 +1,25 @@
-// app/pedido/page.tsx
-import Comida from "./_components/comida"; // <--- Asegúrate que 'comida' esté en minúscula aquí
+"use client";
+
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/context/AuthContext";
+import Comida from "./_components/comida";
 
 export default function Pedido() {
+  const { user, isLoading } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!isLoading && !user) {
+      router.replace("/login");
+    }
+  }, [user, isLoading, router]);
+
+  if (isLoading || !user) return null;
+
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-muted">
       <main>
-        {/* El componente se usa con Mayúscula, pero el archivo se importa en minúscula */}
         <Comida />
       </main>
     </div>

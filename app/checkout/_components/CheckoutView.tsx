@@ -3,7 +3,12 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { ArrowLeft, Store, Truck, Plus, Minus, Trash2, Wifi, Loader2, Save } from "lucide-react";
+import { ArrowLeft, Store, Truck, Plus, Minus, Trash2, Wifi, Loader2, Save, CreditCard } from "lucide-react";
+import {
+  AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogFooter,
+  AlertDialogTitle, AlertDialogDescription, AlertDialogAction, AlertDialogCancel,
+  AlertDialogMedia,
+} from "@/components/ui/alert-dialog";
 import type { CartItem } from "@/types/menu";
 import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
@@ -73,6 +78,11 @@ const CheckoutView = ({
   const [paying, setPaying] = useState(false);
   const [saveProfileCheckbox, setSaveProfileCheckbox] = useState(false);
   const [invoice, setInvoice] = useState<Invoice | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
+  type FormErrors = { cardNumber?: string; ccv?: string; expiryDate?: string; phone?: string };
+  const [formErrors, setFormErrors] = useState<FormErrors>({});
+
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -108,7 +118,35 @@ const CheckoutView = ({
   }, [profile, user]);
 
   const handleChange = (field: string, value: string) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
+    let masked = value;
+
+    if (field === "cardNumber") {
+      const digits = value.replace(/\D/g, "").slice(0, 16);
+      masked = digits.replace(/(.{4})/g, "$1 ").trimEnd();
+    }
+
+    if (field === "ccv") {
+      masked = value.replace(/\D/g, "").slice(0, 4);
+    }
+
+    if (field === "expiryDate") {
+      const digits = value.replace(/\D/g, "").slice(0, 4);
+      masked =
+        digits.length >= 3
+          ? digits.slice(0, 2) + "/" + digits.slice(2)
+          : digits;
+      if (value.endsWith("/") && digits.length === 2) masked = digits + "/";
+    }
+
+    if (field === "phone") {
+      const digits = value.replace(/[^\d-]/g, "");
+      masked = digits.slice(0, 12);
+    }
+
+    setFormData((prev) => ({ ...prev, [field]: masked }));
+    if (field in formErrors) {
+      setFormErrors((prev) => ({ ...prev, [field]: undefined }));
+    }
   };
 
   const subtotal = cartItems.reduce(
@@ -123,7 +161,42 @@ const CheckoutView = ({
   const discount = 10;
   const total = subtotal - subtotal * (discount / 100);
 
-  const handlePay = async () => {
+  const validatePaymentFields = (): FormErrors => {
+    const errors: FormErrors = {};
+
+    const rawCard = formData.cardNumber.replace(/\s/g, "");
+    if (!/^\d{16}$/.test(rawCard)) {
+      errors.cardNumber = "El número de tarjeta debe tener exactamente 16 dígitos";
+    }
+
+    if (!/^\d{3,4}$/.test(formData.ccv)) {
+      errors.ccv = "El CCV debe tener 3 o 4 dígitos";
+    }
+
+    if (!/^\d{2}\/\d{2}$/.test(formData.expiryDate)) {
+      errors.expiryDate = "Formato inválido (MM/AA)";
+    } else {
+      const [mm, yy] = formData.expiryDate.split("/").map(Number);
+      const now = new Date();
+      const fullYear = 2000 + yy;
+      if (mm < 1 || mm > 12) {
+        errors.expiryDate = "Mes inválido";
+      } else if (
+        fullYear < now.getFullYear() ||
+        (fullYear === now.getFullYear() && mm < now.getMonth() + 1)
+      ) {
+        errors.expiryDate = "La tarjeta está vencida";
+      }
+    }
+
+    if (!/^\d{3}-\d{3}-\d{4}$/.test(formData.phone)) {
+      errors.phone = "Formato requerido: 809-123-4321";
+    }
+
+    return errors;
+  };
+
+  const handlePayClick = () => {
     if (!user) {
       toast.error("Debes iniciar sesión para pagar");
       router.push("/login");
@@ -134,7 +207,6 @@ const CheckoutView = ({
       return;
     }
 
-    // Validar campos requeridos
     if (!formData.firstName || !formData.phone || !formData.email) {
       toast.error("Por favor completa: nombre, teléfono y email");
       return;
@@ -142,6 +214,24 @@ const CheckoutView = ({
 
     if (deliveryMethod === "delivery" && (!formData.address || !formData.city)) {
       toast.error("Por favor completa la dirección de entrega");
+      return;
+    }
+
+    const errors = validatePaymentFields();
+    if (Object.keys(errors).length > 0) {
+      setFormErrors(errors);
+      toast.error("Revisa los campos marcados en rojo");
+      return;
+    }
+
+    setConfirmOpen(true);
+  };
+
+  const handlePayConfirmed = async () => {
+    setConfirmOpen(false);
+
+    if (!user) {
+      toast.error("Debes iniciar sesión para pagar");
       return;
     }
 
@@ -265,8 +355,12 @@ const CheckoutView = ({
                     value={formData.cardNumber}
                     onChange={(e) => handleChange("cardNumber", e.target.value)}
                     placeholder="2392 8332 4808 0000"
-                    className={inputClass}
+                    maxLength={19}
+                    className={`${inputClass} ${formErrors.cardNumber ? "border-destructive" : "border-border"}`}
                   />
+                  {formErrors.cardNumber && (
+                    <p className="text-xs text-destructive mt-1">{formErrors.cardNumber}</p>
+                  )}
                 </div>
                 <div>
                   <label className={labelClass}>CCV</label>
@@ -275,8 +369,12 @@ const CheckoutView = ({
                     value={formData.ccv}
                     onChange={(e) => handleChange("ccv", e.target.value)}
                     placeholder="123"
-                    className={inputClass}
+                    maxLength={4}
+                    className={`${inputClass} ${formErrors.ccv ? "border-destructive" : "border-border"}`}
                   />
+                  {formErrors.ccv && (
+                    <p className="text-xs text-destructive mt-1">{formErrors.ccv}</p>
+                  )}
                 </div>
                 <div>
                   <label className={labelClass}>Expiry date</label>
@@ -285,8 +383,12 @@ const CheckoutView = ({
                     value={formData.expiryDate}
                     onChange={(e) => handleChange("expiryDate", e.target.value)}
                     placeholder="12/26"
-                    className={inputClass}
+                    maxLength={5}
+                    className={`${inputClass} ${formErrors.expiryDate ? "border-destructive" : "border-border"}`}
                   />
+                  {formErrors.expiryDate && (
+                    <p className="text-xs text-destructive mt-1">{formErrors.expiryDate}</p>
+                  )}
                 </div>
               </div>
             </section>
@@ -330,8 +432,12 @@ const CheckoutView = ({
                     value={formData.phone}
                     onChange={(e) => handleChange("phone", e.target.value)}
                     placeholder="809-123-4321"
-                    className={inputClass}
+                    maxLength={12}
+                    className={`${inputClass} ${formErrors.phone ? "border-destructive" : "border-border"}`}
                   />
+                  {formErrors.phone && (
+                    <p className="text-xs text-destructive mt-1">{formErrors.phone}</p>
+                  )}
                 </div>
                 <div>
                   <label className={labelClass}>E-mail</label>
@@ -562,7 +668,7 @@ const CheckoutView = ({
             )}
 
             <button
-              onClick={handlePay}
+              onClick={handlePayClick}
               disabled={paying || cartItems.length === 0}
               className="w-full py-3 rounded-full bg-green-600 text-white font-semibold text-base hover:bg-green-700 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             >
@@ -579,6 +685,38 @@ const CheckoutView = ({
 
         </div>
       </div>
+
+      <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <AlertDialogContent size="sm">
+          <AlertDialogHeader>
+            <AlertDialogMedia>
+              <CreditCard className="w-5 h-5 text-primary" />
+            </AlertDialogMedia>
+            <AlertDialogTitle>¿Confirmar pedido?</AlertDialogTitle>
+            <AlertDialogDescription>
+              <span className="block">
+                Método: {deliveryMethod === "delivery" ? "Delivery" : "Recoger en tienda"}
+              </span>
+              <span className="block font-semibold text-foreground mt-1">
+                Total: RD$ {(total * 150).toFixed(2)}
+              </span>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={handlePayConfirmed} disabled={paying}>
+              {paying ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  Procesando...
+                </>
+              ) : (
+                "Confirmar y pagar"
+              )}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };

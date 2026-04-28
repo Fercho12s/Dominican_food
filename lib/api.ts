@@ -55,8 +55,14 @@ export interface ApiOrder {
   created_at: string | null;
 }
 
+export interface ApiOrderProduct {
+  product_id: number;
+  quantity: number;
+  product?: { name?: string; price?: number };
+}
+
 export interface ApiOrderWithProducts extends ApiOrder {
-  order_products: Record<string, unknown>[];
+  order_products: ApiOrderProduct[];
 }
 
 export interface CreateOrderResponse {
