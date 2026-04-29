@@ -61,7 +61,7 @@ export default function Comida() {
   const { user } = useAuth();
 
   const { data, error, isLoading } = useSWR<ApiOrderWithProducts[]>(
-    user ? ["orders", user.numericId] : null,
+    user ? ["orders", user.id] : null,
     () => ordersAPI.getAll(),
     { revalidateOnFocus: false }
   );
@@ -88,7 +88,7 @@ export default function Comida() {
   }
 
   const userOrders = (data ?? [])
-    .filter((o) => o.user_id === user?.numericId)
+    .filter((o) => o.user_id === user?.id)
     .sort((a, b) => {
       if (!a.created_at) return 1;
       if (!b.created_at) return -1;

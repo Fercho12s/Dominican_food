@@ -50,7 +50,7 @@ export interface ApiProduct {
 
 export interface ApiOrder {
   id: number | null;
-  user_id: number;
+  user_id: string;
   status: number;
   created_at: string | null;
 }
