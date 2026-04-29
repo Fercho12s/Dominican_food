@@ -25,31 +25,9 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ordersAPI, ApiOrderWithProducts } from "@/lib/api";
+import { STATUS_LABELS } from "@/lib/constants";
 import { Loader2, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
-
-const statusLabels: Record<
-  number,
-  { label: string; color: string; bgColor: string }
-> = {
-  0: {
-    label: "Pendiente",
-    color: "text-amber-800",
-    bgColor: "bg-amber-100",
-  },
-  1: {
-    label: "En preparación",
-    color: "text-blue-800",
-    bgColor: "bg-blue-100",
-  },
-  2: { label: "Listo", color: "text-green-800", bgColor: "bg-green-100" },
-  3: {
-    label: "Entregado",
-    color: "text-slate-800",
-    bgColor: "bg-slate-100",
-  },
-  4: { label: "Cancelado", color: "text-red-800", bgColor: "bg-red-100" },
-};
 
 export default function OrdenesPage() {
   const [loading, setLoading] = useState(true);
@@ -58,7 +36,9 @@ export default function OrdenesPage() {
   const [updatingId, setUpdatingId] = useState<number | null>(null);
 
   useEffect(() => {
+    const controller = new AbortController();
     loadOrders();
+    return () => controller.abort();
   }, []);
 
   const loadOrders = async () => {
@@ -77,8 +57,10 @@ export default function OrdenesPage() {
     try {
       setUpdatingId(id);
       await ordersAPI.updateStatus(id, newStatus);
+      setOrders((prev) =>
+        prev.map((o) => (o.id === id ? { ...o, status: newStatus } : o))
+      );
       toast.success("Estado actualizado");
-      await loadOrders();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Error al actualizar");
     } finally {
@@ -134,7 +116,7 @@ export default function OrdenesPage() {
             </TableHeader>
             <TableBody>
               {orders.map((order) => {
-                const status = statusLabels[order.status] || {
+                const status = STATUS_LABELS[order.status] || {
                   label: "Desconocido",
                   color: "text-gray-800",
                   bgColor: "bg-gray-100",

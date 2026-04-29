@@ -11,7 +11,7 @@ export interface UserProfile {
 export interface Invoice {
   id: string; // UUID
   orderId: number | null;
-  userId: number;
+  userId: string;
   userEmail: string;
   profile: UserProfile;
   items: Array<{

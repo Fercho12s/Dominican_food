@@ -4,18 +4,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import {
-  ChefHat,
   LayoutDashboard,
   UtensilsCrossed,
   Leaf,
   Tags,
   ClipboardList,
   BarChart3,
-  LogOut,
   Menu,
   X,
 } from "lucide-react";
-import { useAuth } from "@/context/AuthContext";
 import { useState, useEffect } from "react";
 
 const adminNavItems = [
@@ -29,21 +26,28 @@ const adminNavItems = [
 
 const AdminSidebar = () => {
   const pathname = usePathname();
-  const { user, logout } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isDesktop, setIsDesktop] = useState(true);
 
   useEffect(() => {
+    let resizeTimeout: NodeJS.Timeout;
     const checkDesktop = () => {
-      setIsDesktop(window.innerWidth >= 768);
-      if (window.innerWidth >= 768) {
-        setSidebarOpen(false);
-      }
+      const isDesktopWidth = window.innerWidth >= 768;
+      setIsDesktop(isDesktopWidth);
+      if (isDesktopWidth) setSidebarOpen(false);
     };
 
     checkDesktop();
-    window.addEventListener("resize", checkDesktop);
-    return () => window.removeEventListener("resize", checkDesktop);
+    const handleResize = () => {
+      clearTimeout(resizeTimeout);
+      resizeTimeout = setTimeout(checkDesktop, 100);
+    };
+
+    window.addEventListener("resize", handleResize);
+    return () => {
+      window.removeEventListener("resize", handleResize);
+      clearTimeout(resizeTimeout);
+    };
   }, []);
 
   const isActive = (href: string) => {

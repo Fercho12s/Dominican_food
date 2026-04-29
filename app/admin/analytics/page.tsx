@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
@@ -19,15 +19,8 @@ import {
   ApiOrderWithProducts,
   ApiProductType,
 } from "@/lib/api";
+import { STATUS_LABELS } from "@/lib/constants";
 import { Loader2, AlertCircle } from "lucide-react";
-
-const statusLabels: Record<number, { label: string; color: string }> = {
-  0: { label: "Pendiente", color: "bg-amber-100 text-amber-800" },
-  1: { label: "En preparación", color: "bg-blue-100 text-blue-800" },
-  2: { label: "Listo", color: "bg-green-100 text-green-800" },
-  3: { label: "Entregado", color: "bg-slate-100 text-slate-800" },
-  4: { label: "Cancelado", color: "bg-red-100 text-red-800" },
-};
 
 export default function AnalyticsPage() {
   const [loading, setLoading] = useState(true);
@@ -37,6 +30,7 @@ export default function AnalyticsPage() {
   const [types, setTypes] = useState<ApiProductType[]>([]);
 
   useEffect(() => {
+    const controller = new AbortController();
     const loadData = async () => {
       try {
         setLoading(true);
@@ -46,17 +40,24 @@ export default function AnalyticsPage() {
           productTypesAPI.getAll(),
         ]);
 
-        setProducts(productsData);
-        setOrders(ordersData);
-        setTypes(typesData);
+        if (!controller.signal.aborted) {
+          setProducts(productsData);
+          setOrders(ordersData);
+          setTypes(typesData);
+        }
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Error al cargar datos");
+        if (!controller.signal.aborted) {
+          setError(err instanceof Error ? err.message : "Error al cargar datos");
+        }
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     };
 
     loadData();
+    return () => controller.abort();
   }, []);
 
   if (loading) {
@@ -70,38 +71,50 @@ export default function AnalyticsPage() {
   // Calcular estadísticas
   const totalProducts = products.length;
   const totalOrders = orders.length;
-  const deliveredOrders = orders.filter((o) => o.status === 3).length;
-  const activeProducts = products.filter((p) => p.stock > 0).length;
-  const totalInventoryValue = products.reduce(
-    (sum, p) => sum + p.price * p.stock,
-    0
+  const deliveredOrders = useMemo(
+    () => orders.filter((o) => o.status === 3).length,
+    [orders]
+  );
+  const activeProducts = useMemo(
+    () => products.filter((p) => p.stock > 0).length,
+    [products]
+  );
+  const totalInventoryValue = useMemo(
+    () => products.reduce((sum, p) => sum + p.price * p.stock, 0),
+    [products]
   );
 
   // Agrupar órdenes por estado
-  const ordersByStatus = {
+  const ordersByStatus = useMemo(() => ({
     pending: orders.filter((o) => o.status === 0).length,
     preparing: orders.filter((o) => o.status === 1).length,
     ready: orders.filter((o) => o.status === 2).length,
-    delivered: deliveredOrders,
+    delivered: orders.filter((o) => o.status === 3).length,
     cancelled: orders.filter((o) => o.status === 4).length,
-  };
+  }), [orders]);
 
   // Productos más populares (por cantidad de órdenes que los contienen)
-  const productPopularity = products
-    .map((p) => ({
-      ...p,
-      orderCount: orders.filter((o) =>
-        o.order_products.some((op) => op.product_id === p.id)
-      ).length,
-    }))
-    .sort((a, b) => b.orderCount - a.orderCount)
-    .slice(0, 10);
+  const productPopularity = useMemo(() =>
+    products
+      .map((p) => ({
+        ...p,
+        orderCount: orders.filter((o) =>
+          o.order_products.some((op) => op.product_id === p.id)
+        ).length,
+      }))
+      .sort((a, b) => b.orderCount - a.orderCount)
+      .slice(0, 10),
+    [products, orders]
+  );
 
   // Productos por categoría
-  const productsByType = types.map((t) => ({
-    ...t,
-    count: products.filter((p) => p.product_type === t.id).length,
-  }));
+  const productsByType = useMemo(
+    () => types.map((t) => ({
+      ...t,
+      count: products.filter((p) => p.product_type === t.id).length,
+    })),
+    [types, products]
+  );
 
   return (
     <div className="space-y-8">

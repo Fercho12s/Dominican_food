@@ -51,7 +51,7 @@ const Header = () => {
         <div className="mx-auto max-w-[1200px] px-5 sm:px-8 lg:px-12">
           <div className="flex h-20 items-center justify-between">
             {/* Logo */}
-            <Link href="/" className="flex items-center gap-3">
+            <Link href="/" className="flex items-center gap-2.5 flex-shrink-0">
               <div className="flex h-10 w-10 items-center justify-center">
                 <ChefHat size={24} className="text-[#ff9f03]" strokeWidth={1.5} />
               </div>
@@ -60,8 +60,8 @@ const Header = () => {
               </span>
             </Link>
 
-            {/* Desktop Navigation */}
-            <nav className="hidden md:flex items-center gap-8">
+            {/* Desktop Navigation - Centered */}
+            <nav className="hidden md:flex items-center gap-8 absolute left-1/2 transform -translate-x-1/2">
               {navItems.map((item) => (
                 <Link
                   key={item.label}

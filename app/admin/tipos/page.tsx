@@ -41,7 +41,9 @@ export default function TiposPage() {
   const [name, setName] = useState("");
 
   useEffect(() => {
+    const controller = new AbortController();
     loadTypes();
+    return () => controller.abort();
   }, []);
 
   const loadTypes = async () => {
@@ -65,13 +67,16 @@ export default function TiposPage() {
     try {
       if (editingId) {
         await productTypesAPI.update(editingId, name);
+        setTypes((prev) =>
+          prev.map((t) => (t.id === editingId ? { ...t, name } : t))
+        );
         toast.success("Tipo actualizado");
       } else {
-        await productTypesAPI.create(name);
+        const newType = await productTypesAPI.create(name);
+        setTypes((prev) => [...prev, newType]);
         toast.success("Tipo creado");
       }
 
-      await loadTypes();
       setDialogOpen(false);
       resetForm();
     } catch (err) {
@@ -82,8 +87,8 @@ export default function TiposPage() {
   const handleDelete = async (id: number) => {
     try {
       await productTypesAPI.delete(id);
+      setTypes((prev) => prev.filter((t) => t.id !== id));
       toast.success("Tipo eliminado");
-      await loadTypes();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Error al eliminar");
     }

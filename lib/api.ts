@@ -164,9 +164,6 @@ export interface CreateProductPayload {
   ingredients?: number[];
 }
 
-export interface UpdateProductPayload extends CreateProductPayload {
-  id: number;
-}
 
 export const ingredientsAPI = {
   getAll: () => request<ApiIngredient[]>("/products/ingredients"),
@@ -235,7 +232,7 @@ export const productTypesAPI = {
 
 // ─── Orders ───────────────────────────────────────────────────────────────────
 export const ordersAPI = {
-  create: (userId: number, productIds: number[]) =>
+  create: (userId: string, productIds: number[]) =>
     request<CreateOrderResponse>("/orders/", {
       method: "POST",
       body: JSON.stringify({ user_id: userId, product_ids: productIds }),

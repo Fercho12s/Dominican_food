@@ -41,7 +41,9 @@ export default function IngredientesPage() {
   const [name, setName] = useState("");
 
   useEffect(() => {
+    const controller = new AbortController();
     loadIngredients();
+    return () => controller.abort();
   }, []);
 
   const loadIngredients = async () => {
@@ -65,13 +67,16 @@ export default function IngredientesPage() {
     try {
       if (editingId) {
         await ingredientsAPI.update(editingId, name);
+        setIngredients((prev) =>
+          prev.map((i) => (i.id === editingId ? { ...i, name } : i))
+        );
         toast.success("Ingrediente actualizado");
       } else {
-        await ingredientsAPI.create(name);
+        const newIngredient = await ingredientsAPI.create(name);
+        setIngredients((prev) => [...prev, newIngredient]);
         toast.success("Ingrediente creado");
       }
 
-      await loadIngredients();
       setDialogOpen(false);
       resetForm();
     } catch (err) {
@@ -82,8 +87,8 @@ export default function IngredientesPage() {
   const handleDelete = async (id: number) => {
     try {
       await ingredientsAPI.delete(id);
+      setIngredients((prev) => prev.filter((i) => i.id !== id));
       toast.success("Ingrediente eliminado");
-      await loadIngredients();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Error al eliminar");
     }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -21,15 +21,8 @@ import {
   ApiProductType,
   ApiOrderWithProducts,
 } from "@/lib/api";
+import { STATUS_LABELS } from "@/lib/constants";
 import { AlertCircle, Loader2 } from "lucide-react";
-
-const statusLabels: Record<number, { label: string; color: string }> = {
-  0: { label: "Pendiente", color: "bg-amber-100 text-amber-800" },
-  1: { label: "En preparación", color: "bg-blue-100 text-blue-800" },
-  2: { label: "Listo", color: "bg-green-100 text-green-800" },
-  3: { label: "Entregado", color: "bg-slate-100 text-slate-800" },
-  4: { label: "Cancelado", color: "bg-red-100 text-red-800" },
-};
 
 export default function AdminDashboard() {
   const [loading, setLoading] = useState(true);
@@ -41,6 +34,7 @@ export default function AdminDashboard() {
   const [orders, setOrders] = useState<ApiOrderWithProducts[]>([]);
 
   useEffect(() => {
+    const controller = new AbortController();
     const loadData = async () => {
       try {
         setLoading(true);
@@ -54,27 +48,40 @@ export default function AdminDashboard() {
             ordersAPI.getAll(),
           ]);
 
-        setProducts(productsData);
-        setIngredients(ingredientsData);
-        setTypes(typesData);
-        setOrders(ordersData);
+        if (!controller.signal.aborted) {
+          setProducts(productsData);
+          setIngredients(ingredientsData);
+          setTypes(typesData);
+          setOrders(ordersData);
+        }
       } catch (err) {
-        setError(
-          err instanceof Error ? err.message : "Error al cargar los datos"
-        );
+        if (!controller.signal.aborted) {
+          setError(
+            err instanceof Error ? err.message : "Error al cargar los datos"
+          );
+        }
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     };
 
     loadData();
+    return () => controller.abort();
   }, []);
 
-  const lowStockProducts = products.filter((p) => p.stock < 10);
-  const pendingOrders = orders.filter((o) => o.status === 0);
-  const totalInventoryValue = products.reduce(
-    (sum, p) => sum + (p.price * p.stock),
-    0
+  const lowStockProducts = useMemo(
+    () => products.filter((p) => p.stock < 10),
+    [products]
+  );
+  const pendingOrders = useMemo(
+    () => orders.filter((o) => o.status === 0),
+    [orders]
+  );
+  const totalInventoryValue = useMemo(
+    () => products.reduce((sum, p) => sum + p.price * p.stock, 0),
+    [products]
   );
 
   if (loading) {
@@ -175,7 +182,7 @@ export default function AdminDashboard() {
             ) : (
               <div className="space-y-3">
                 {orders.slice(0, 5).map((order) => {
-                  const status = statusLabels[order.status] || {
+                  const status = STATUS_LABELS[order.status] || {
                     label: "Desconocido",
                     color: "bg-gray-100 text-gray-800",
                   };

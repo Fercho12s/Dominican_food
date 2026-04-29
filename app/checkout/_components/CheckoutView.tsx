@@ -139,8 +139,14 @@ const CheckoutView = ({
     }
 
     if (field === "phone") {
-      const digits = value.replace(/[^\d-]/g, "");
-      masked = digits.slice(0, 12);
+      const digits = value.replace(/\D/g, "").slice(0, 10);
+      if (digits.length <= 3) {
+        masked = digits;
+      } else if (digits.length <= 6) {
+        masked = digits.slice(0, 3) + "-" + digits.slice(3);
+      } else {
+        masked = digits.slice(0, 3) + "-" + digits.slice(3, 6) + "-" + digits.slice(6);
+      }
     }
 
     setFormData((prev) => ({ ...prev, [field]: masked }));
@@ -244,7 +250,7 @@ const CheckoutView = ({
       setPaying(true);
 
       // Crear orden en backend
-      const res = await ordersAPI.create(user.numericId, productIds);
+      const res = await ordersAPI.create(user.id, productIds);
 
       // Guardar perfil si está marcado el checkbox
       if (saveProfileCheckbox) {
@@ -264,7 +270,7 @@ const CheckoutView = ({
       const newInvoice: Invoice = {
         id: `INV-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
         orderId: res.order?.id ?? null,
-        userId: user.numericId,
+        userId: user.id,
         userEmail: user.email || "",
         profile: {
           firstName: formData.firstName,

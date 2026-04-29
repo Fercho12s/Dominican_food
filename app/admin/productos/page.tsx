@@ -57,7 +57,6 @@ export default function MenuPage() {
   const [error, setError] = useState<string | null>(null);
   const [products, setProducts] = useState<ApiProduct[]>([]);
   const [types, setTypes] = useState<ApiProductType[]>([]);
-  const [ingredients, setIngredients] = useState<ApiIngredient[]>([]);
 
   const [searchTerm, setSearchTerm] = useState("");
   const [filterType, setFilterType] = useState<string | null>(null);
@@ -75,25 +74,31 @@ export default function MenuPage() {
   });
 
   useEffect(() => {
-    loadData();
+    const controller = new AbortController();
+    loadData(controller.signal);
+    return () => controller.abort();
   }, []);
 
-  const loadData = async () => {
+  const loadData = async (signal?: AbortSignal) => {
     try {
       setLoading(true);
-      const [productsData, typesData, ingredientsData] = await Promise.all([
+      const [productsData, typesData] = await Promise.all([
         productsAPI.getAll(),
         productTypesAPI.getAll(),
-        ingredientsAPI.getAll(),
       ]);
 
-      setProducts(productsData);
-      setTypes(typesData);
-      setIngredients(ingredientsData);
+      if (!signal?.aborted) {
+        setProducts(productsData);
+        setTypes(typesData);
+      }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error al cargar datos");
+      if (!signal?.aborted) {
+        setError(err instanceof Error ? err.message : "Error al cargar datos");
+      }
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) {
+        setLoading(false);
+      }
     }
   };
 
@@ -117,13 +122,20 @@ export default function MenuPage() {
     try {
       if (editingId) {
         await productsAPI.update(editingId, formData);
+        setProducts((prev) =>
+          prev.map((p) =>
+            p.id === editingId
+              ? { ...p, ...formData, id: p.id }
+              : p
+          )
+        );
         toast.success("Producto actualizado");
       } else {
-        await productsAPI.create(formData);
+        const newProduct = await productsAPI.create(formData);
+        setProducts((prev) => [...prev, newProduct]);
         toast.success("Producto creado");
       }
 
-      await loadData();
       setDialogOpen(false);
       resetForm();
     } catch (err) {
@@ -134,8 +146,8 @@ export default function MenuPage() {
   const handleDelete = async (id: number) => {
     try {
       await productsAPI.delete(id);
+      setProducts((prev) => prev.filter((p) => p.id !== id));
       toast.success("Producto eliminado");
-      await loadData();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Error al eliminar");
     }
