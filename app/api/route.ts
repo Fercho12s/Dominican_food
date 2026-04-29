@@ -2,7 +2,11 @@ const EXTERNAL_API = "https://aureon-restaurant-api.vercel.app";
 
 export async function GET(req: Request) {
   const url = new URL(req.url);
-  const path = url.pathname.replace("/api", "");
+  // En Next.js 13+ App Router, pathname es relativo a la ruta base
+  // Para /api/route.ts, pathname de /api/products es /products
+  const path = url.pathname.startsWith("/api")
+    ? url.pathname.slice(4)  // Remover /api
+    : url.pathname;
   const query = url.search;
 
   try {
@@ -39,7 +43,9 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   const url = new URL(req.url);
-  const path = url.pathname.replace("/api", "");
+  const path = url.pathname.startsWith("/api")
+    ? url.pathname.slice(4)
+    : url.pathname;
 
   try {
     const body = await req.json();
@@ -77,7 +83,9 @@ export async function POST(req: Request) {
 
 export async function PUT(req: Request) {
   const url = new URL(req.url);
-  const path = url.pathname.replace("/api", "");
+  const path = url.pathname.startsWith("/api")
+    ? url.pathname.slice(4)
+    : url.pathname;
 
   try {
     const body = await req.json();
@@ -115,7 +123,9 @@ export async function PUT(req: Request) {
 
 export async function PATCH(req: Request) {
   const url = new URL(req.url);
-  const path = url.pathname.replace("/api", "");
+  const path = url.pathname.startsWith("/api")
+    ? url.pathname.slice(4)
+    : url.pathname;
 
   try {
     const body = await req.json();
@@ -153,7 +163,9 @@ export async function PATCH(req: Request) {
 
 export async function DELETE(req: Request) {
   const url = new URL(req.url);
-  const path = url.pathname.replace("/api", "");
+  const path = url.pathname.startsWith("/api")
+    ? url.pathname.slice(4)
+    : url.pathname;
 
   try {
     const res = await fetch(`${EXTERNAL_API}${path}`, {
