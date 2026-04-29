@@ -249,10 +249,9 @@ const CheckoutView = ({
     try {
       setPaying(true);
 
-      // Simulación de pago (sin cobrar realmente)
-      // En producción, descomentar la llamada a ordersAPI.create
-      // const res = await ordersAPI.create(user.id, productIds);
-      const simulatedOrderId = Math.floor(Math.random() * 100000) + 1;
+      // Crear orden en la base de datos
+      const res = await ordersAPI.create(user.id, productIds);
+      const orderId = res.order?.id || 0;
 
       // Guardar perfil si está marcado el checkbox
       if (saveProfileCheckbox) {
@@ -271,7 +270,7 @@ const CheckoutView = ({
       // Crear objeto de factura
       const newInvoice: Invoice = {
         id: `INV-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-        orderId: simulatedOrderId,
+        orderId: orderId,
         userId: user.id,
         userEmail: user.email || "",
         profile: {
