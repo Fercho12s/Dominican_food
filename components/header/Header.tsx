@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { MapPin, Menu, X, LogIn, ChefHat, LogOut, User, LayoutDashboard } from "lucide-react";
+import { MapPin, Menu, X, LogIn, ChefHat, LogOut, User, LayoutDashboard, ShoppingBag } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
@@ -147,6 +147,14 @@ const Header = () => {
                             </div>
                           </div>
                           <div className="border-t border-border/50 my-1.5" />
+                          <Link
+                            href="/admin/mis-ordenes"
+                            onClick={() => setShowUserMenu(false)}
+                            className="w-full flex items-center gap-2 px-2 py-2 text-sm text-foreground hover:bg-secondary rounded-xl transition-colors"
+                          >
+                            <ShoppingBag size={14} />
+                            Tus Órdenes
+                          </Link>
                           <button
                             onClick={() => { logout(); setShowUserMenu(false); }}
                             className="w-full flex items-center gap-2 px-2 py-2 text-sm text-destructive hover:bg-destructive/10 rounded-xl transition-colors"

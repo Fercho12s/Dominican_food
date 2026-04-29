@@ -59,10 +59,11 @@ export async function POST(
   req: Request,
   { params }: { params: Promise<{ slug: string[] }> }
 ) {
+  let path = "";
   try {
     const resolvedParams = await params;
     const url = new URL(req.url);
-    const path = getPathFromSlug(resolvedParams.slug);
+    path = getPathFromSlug(resolvedParams.slug);
     const fullUrl = `${EXTERNAL_API}${path}`;
     const body = await req.json();
     const authHeader = req.headers.get("authorization");
