@@ -1,16 +1,22 @@
 const EXTERNAL_API = "https://aureon-restaurant-api.vercel.app";
 
-export async function GET(req: Request) {
-  const url = new URL(req.url);
-  // En Next.js 13+ App Router, pathname es relativo a la ruta base
-  // Para /api/route.ts, pathname de /api/products es /products
-  const path = url.pathname.startsWith("/api")
-    ? url.pathname.slice(4)  // Remover /api
-    : url.pathname;
-  const query = url.search;
+function getPathFromSlug(slug: string[]): string {
+  return `/${slug.join("/")}`;
+}
 
+export async function GET(
+  req: Request,
+  { params }: { params: Promise<{ slug: string[] }> }
+) {
   try {
-    const res = await fetch(`${EXTERNAL_API}${path}${query}`, {
+    const resolvedParams = await params;
+    const url = new URL(req.url);
+    const path = getPathFromSlug(resolvedParams.slug);
+    const query = url.search;
+    const fullUrl = `${EXTERNAL_API}${path}${query}`;
+
+    console.log("[PROXY GET]", { slug: resolvedParams.slug, path, fullUrl });
+    const res = await fetch(fullUrl, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
@@ -22,6 +28,7 @@ export async function GET(req: Request) {
 
     if (!res.ok) {
       const error = await res.text().catch(() => `HTTP ${res.status}`);
+      console.log("[PROXY GET ERROR]", { status: res.status, error, path });
       return new Response(
         JSON.stringify({ error, status: res.status }),
         { status: res.status, headers: { "Content-Type": "application/json" } }
@@ -29,27 +36,33 @@ export async function GET(req: Request) {
     }
 
     const data = await res.json();
+    console.log("[PROXY GET SUCCESS]", { status: res.status, path });
     return new Response(JSON.stringify(data), {
       status: res.status,
       headers: { "Content-Type": "application/json" },
     });
   } catch (err) {
+    const errMsg = err instanceof Error ? err.message : "Unknown error";
+    console.error("[PROXY GET EXCEPTION]", { error: errMsg });
     return new Response(
-      JSON.stringify({ error: err instanceof Error ? err.message : "Unknown error" }),
+      JSON.stringify({ error: errMsg }),
       { status: 500, headers: { "Content-Type": "application/json" } }
     );
   }
 }
 
-export async function POST(req: Request) {
-  const url = new URL(req.url);
-  const path = url.pathname.startsWith("/api")
-    ? url.pathname.slice(4)
-    : url.pathname;
-
+export async function POST(
+  req: Request,
+  { params }: { params: Promise<{ slug: string[] }> }
+) {
   try {
+    const resolvedParams = await params;
+    const url = new URL(req.url);
+    const path = getPathFromSlug(resolvedParams.slug);
+    const fullUrl = `${EXTERNAL_API}${path}`;
     const body = await req.json();
-    const res = await fetch(`${EXTERNAL_API}${path}`, {
+    console.log("[PROXY POST]", { slug: resolvedParams.slug, path, fullUrl, bodyKeys: Object.keys(body) });
+    const res = await fetch(fullUrl, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -62,6 +75,7 @@ export async function POST(req: Request) {
 
     if (!res.ok) {
       const error = await res.text().catch(() => `HTTP ${res.status}`);
+      console.log("[PROXY POST ERROR]", { status: res.status, error, path });
       return new Response(
         JSON.stringify({ error, status: res.status }),
         { status: res.status, headers: { "Content-Type": "application/json" } }
@@ -69,26 +83,30 @@ export async function POST(req: Request) {
     }
 
     const data = await res.json();
+    console.log("[PROXY POST SUCCESS]", { status: res.status, path });
     return new Response(JSON.stringify(data), {
       status: res.status,
       headers: { "Content-Type": "application/json" },
     });
   } catch (err) {
+    const errMsg = err instanceof Error ? err.message : "Unknown error";
+    console.log("[PROXY POST EXCEPTION]", { error: errMsg, path });
     return new Response(
-      JSON.stringify({ error: err instanceof Error ? err.message : "Unknown error" }),
+      JSON.stringify({ error: errMsg }),
       { status: 500, headers: { "Content-Type": "application/json" } }
     );
   }
 }
 
-export async function PUT(req: Request) {
-  const url = new URL(req.url);
-  const path = url.pathname.startsWith("/api")
-    ? url.pathname.slice(4)
-    : url.pathname;
-
+export async function PUT(
+  req: Request,
+  { params }: { params: Promise<{ slug: string[] }> }
+) {
   try {
+    const resolvedParams = await params;
+    const path = getPathFromSlug(resolvedParams.slug);
     const body = await req.json();
+    console.log("[PROXY PUT]", { slug: resolvedParams.slug, path });
     const res = await fetch(`${EXTERNAL_API}${path}`, {
       method: "PUT",
       headers: {
@@ -121,14 +139,15 @@ export async function PUT(req: Request) {
   }
 }
 
-export async function PATCH(req: Request) {
-  const url = new URL(req.url);
-  const path = url.pathname.startsWith("/api")
-    ? url.pathname.slice(4)
-    : url.pathname;
-
+export async function PATCH(
+  req: Request,
+  { params }: { params: Promise<{ slug: string[] }> }
+) {
   try {
+    const resolvedParams = await params;
+    const path = getPathFromSlug(resolvedParams.slug);
     const body = await req.json();
+    console.log("[PROXY PATCH]", { slug: resolvedParams.slug, path });
     const res = await fetch(`${EXTERNAL_API}${path}`, {
       method: "PATCH",
       headers: {
@@ -161,13 +180,14 @@ export async function PATCH(req: Request) {
   }
 }
 
-export async function DELETE(req: Request) {
-  const url = new URL(req.url);
-  const path = url.pathname.startsWith("/api")
-    ? url.pathname.slice(4)
-    : url.pathname;
-
+export async function DELETE(
+  req: Request,
+  { params }: { params: Promise<{ slug: string[] }> }
+) {
   try {
+    const resolvedParams = await params;
+    const path = getPathFromSlug(resolvedParams.slug);
+    console.log("[PROXY DELETE]", { slug: resolvedParams.slug, path });
     const res = await fetch(`${EXTERNAL_API}${path}`, {
       method: "DELETE",
       headers: {
