@@ -60,15 +60,7 @@ export default function AnalyticsPage() {
     return () => controller.abort();
   }, []);
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-[60vh]">
-        <Loader2 className="animate-spin text-[#ff9f03]" size={32} />
-      </div>
-    );
-  }
-
-  // Calcular estadísticas
+  // Calcular estadísticas (ANTES del early return - fix hooks violation)
   const totalProducts = products.length;
   const totalOrders = orders.length;
   const deliveredOrders = useMemo(
@@ -84,7 +76,6 @@ export default function AnalyticsPage() {
     [products]
   );
 
-  // Agrupar órdenes por estado
   const ordersByStatus = useMemo(() => ({
     pending: orders.filter((o) => o.status === 0).length,
     preparing: orders.filter((o) => o.status === 1).length,
@@ -93,7 +84,6 @@ export default function AnalyticsPage() {
     cancelled: orders.filter((o) => o.status === 4).length,
   }), [orders]);
 
-  // Productos más populares (por cantidad de órdenes que los contienen)
   const productPopularity = useMemo(() =>
     products
       .map((p) => ({
@@ -107,7 +97,6 @@ export default function AnalyticsPage() {
     [products, orders]
   );
 
-  // Productos por categoría
   const productsByType = useMemo(
     () => types.map((t) => ({
       ...t,
@@ -115,6 +104,14 @@ export default function AnalyticsPage() {
     })),
     [types, products]
   );
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <Loader2 className="animate-spin text-[#ff9f03]" size={32} />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8">

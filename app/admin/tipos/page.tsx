@@ -80,7 +80,17 @@ export default function TiposPage() {
       setDialogOpen(false);
       resetForm();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Error al guardar");
+      let errorMsg = "Error al guardar";
+      if (err instanceof Error) {
+        if (err.message.includes("401")) {
+          errorMsg = "No autorizado - verifica tu sesión";
+        } else if (err.message.includes("500")) {
+          errorMsg = "Error del servidor - intenta más tarde";
+        } else {
+          errorMsg = err.message;
+        }
+      }
+      toast.error(errorMsg);
     }
   };
 

@@ -148,7 +148,7 @@ const Header = () => {
                           </div>
                           <div className="border-t border-border/50 my-1.5" />
                           <Link
-                            href="/admin/mis-ordenes"
+                            href="/mis-ordenes"
                             onClick={() => setShowUserMenu(false)}
                             className="w-full flex items-center gap-2 px-2 py-2 text-sm text-foreground hover:bg-secondary rounded-xl transition-colors"
                           >

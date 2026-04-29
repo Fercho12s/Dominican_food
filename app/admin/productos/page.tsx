@@ -63,6 +63,8 @@ export default function MenuPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [deleteAlert, setDeleteAlert] = useState<number | null>(null);
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
   const [formData, setFormData] = useState<CreateProductPayload>({
     name: "",
@@ -164,6 +166,36 @@ export default function MenuPage() {
       description: "",
     });
     setEditingId(null);
+    setPreviewUrl(null);
+  };
+
+  const handleImageUpload = async (file: File) => {
+    try {
+      setUploadingImage(true);
+      const formDataToSend = new FormData();
+      formDataToSend.append("file", file);
+
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        body: formDataToSend,
+      });
+
+      if (!res.ok) {
+        const error = await res.json();
+        throw new Error(error.error || "Error al subir imagen");
+      }
+
+      const { url } = await res.json();
+      setFormData({ ...formData, image_url: url });
+      setPreviewUrl(url);
+      toast.success("Imagen subida correctamente");
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Error al subir imagen"
+      );
+    } finally {
+      setUploadingImage(false);
+    }
   };
 
   const openEdit = (product: ApiProduct) => {
@@ -282,14 +314,58 @@ export default function MenuPage() {
             </div>
 
             <div>
-              <Label>URL de Imagen</Label>
-              <Input
-                value={formData.image_url || ""}
-                onChange={(e) =>
-                  setFormData({ ...formData, image_url: e.target.value })
-                }
-                placeholder="https://..."
-              />
+              <Label>Imagen del Producto</Label>
+              <div className="space-y-2">
+                {(previewUrl || formData.image_url) && (
+                  <div className="relative w-full h-32 bg-muted rounded-md overflow-hidden">
+                    <img
+                      src={previewUrl || formData.image_url || ""}
+                      alt="Preview"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                )}
+                <div className="flex gap-2">
+                  <label className="flex-1">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          const reader = new FileReader();
+                          reader.onload = (e) => {
+                            setPreviewUrl(e.target?.result as string);
+                          };
+                          reader.readAsDataURL(file);
+                          handleImageUpload(file);
+                        }
+                      }}
+                      disabled={uploadingImage}
+                      className="hidden"
+                    />
+                    <div className="border-2 border-dashed border-input rounded-md p-2 text-center cursor-pointer hover:bg-muted/50 transition">
+                      {uploadingImage ? (
+                        <p className="text-sm text-muted-foreground">Subiendo...</p>
+                      ) : (
+                        <p className="text-sm text-muted-foreground">
+                          Haz click para subir imagen
+                        </p>
+                      )}
+                    </div>
+                  </label>
+                </div>
+              </div>
+              <div className="mt-2">
+                <p className="text-xs text-muted-foreground mb-1">O pega una URL:</p>
+                <Input
+                  value={formData.image_url || ""}
+                  onChange={(e) =>
+                    setFormData({ ...formData, image_url: e.target.value })
+                  }
+                  placeholder="https://..."
+                />
+              </div>
             </div>
 
             <div>
@@ -378,6 +454,7 @@ export default function MenuPage() {
                     alt={product.name}
                     fill
                     className="object-cover"
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                   />
                 </div>
               )}

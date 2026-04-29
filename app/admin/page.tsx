@@ -40,19 +40,26 @@ export default function AdminDashboard() {
         setLoading(true);
         setError(null);
 
-        const [productsData, ingredientsData, typesData, ordersData] =
-          await Promise.all([
-            productsAPI.getAll(),
-            ingredientsAPI.getAll(),
-            productTypesAPI.getAll(),
-            ordersAPI.getAll(),
-          ]);
+        const results = await Promise.allSettled([
+          productsAPI.getAll(),
+          ingredientsAPI.getAll(),
+          productTypesAPI.getAll(),
+          ordersAPI.getAll(),
+        ]);
 
         if (!controller.signal.aborted) {
-          setProducts(productsData);
-          setIngredients(ingredientsData);
-          setTypes(typesData);
-          setOrders(ordersData);
+          setProducts(
+            results[0].status === "fulfilled" ? results[0].value : []
+          );
+          setIngredients(
+            results[1].status === "fulfilled" ? results[1].value : []
+          );
+          setTypes(
+            results[2].status === "fulfilled" ? results[2].value : []
+          );
+          setOrders(
+            results[3].status === "fulfilled" ? results[3].value : []
+          );
         }
       } catch (err) {
         if (!controller.signal.aborted) {

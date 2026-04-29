@@ -174,11 +174,15 @@ export default function IngredientesPage() {
       {error && (
         <div className="rounded-lg border border-destructive/20 bg-destructive/10 p-4 flex gap-3">
           <AlertCircle className="text-destructive shrink-0" size={20} />
-          <p className="text-sm text-destructive">{error}</p>
+          <div className="flex flex-col gap-1 flex-1">
+            <p className="text-sm font-medium text-destructive">Error al cargar ingredientes</p>
+            <p className="text-xs text-destructive/90">{error}</p>
+            <p className="text-xs text-destructive/70 mt-2">Puedes seguir creando nuevos ingredientes. El servicio de consulta tiene problemas, pero las operaciones pueden funcionar.</p>
+          </div>
         </div>
       )}
 
-      {ingredients.length === 0 ? (
+      {ingredients.length === 0 && !error ? (
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12">
             <p className="text-muted-foreground text-center">
@@ -186,7 +190,7 @@ export default function IngredientesPage() {
             </p>
           </CardContent>
         </Card>
-      ) : (
+      ) : !error && ingredients.length > 0 ? (
         <div className="border border-border rounded-lg overflow-hidden">
           <Table>
             <TableHeader>
@@ -222,7 +226,7 @@ export default function IngredientesPage() {
             </TableBody>
           </Table>
         </div>
-      )}
+      ) : null}
 
       <AlertDialog
         open={deleteAlert !== null}

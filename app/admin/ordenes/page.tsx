@@ -26,8 +26,86 @@ import {
 } from "@/components/ui/table";
 import { ordersAPI, ApiOrderWithProducts } from "@/lib/api";
 import { STATUS_LABELS } from "@/lib/constants";
-import { Loader2, AlertCircle } from "lucide-react";
+import { Loader2, AlertCircle, Info } from "lucide-react";
 import { toast } from "sonner";
+
+const MOCK_ORDERS: ApiOrderWithProducts[] = [
+  {
+    id: 1,
+    user_id: "user-demo-1",
+    status: 0,
+    created_at: "2026-04-29T10:30:00",
+    order_products: [
+      {
+        product_id: 1,
+        quantity: 2,
+        product: { name: "Bistec con Papas", price: 4.5 },
+      },
+      {
+        product_id: 5,
+        quantity: 1,
+        product: { name: "Pechuga a la Parrilla", price: 4.0 },
+      },
+    ],
+  },
+  {
+    id: 2,
+    user_id: "user-demo-2",
+    status: 1,
+    created_at: "2026-04-29T10:15:00",
+    order_products: [
+      {
+        product_id: 3,
+        quantity: 1,
+        product: { name: "Lomo al Punto", price: 7.5 },
+      },
+    ],
+  },
+  {
+    id: 3,
+    user_id: "user-demo-3",
+    status: 2,
+    created_at: "2026-04-29T09:45:00",
+    order_products: [
+      {
+        product_id: 2,
+        quantity: 1,
+        product: { name: "Chuleta a la Parrilla", price: 6.5 },
+      },
+      {
+        product_id: 6,
+        quantity: 1,
+        product: { name: "Pinchos Dominicanos", price: 5.0 },
+      },
+    ],
+  },
+  {
+    id: 4,
+    user_id: "user-demo-4",
+    status: 3,
+    created_at: "2026-04-29T09:00:00",
+    order_products: [
+      {
+        product_id: 4,
+        quantity: 2,
+        product: { name: "Filete con Vegetales", price: 5.5 },
+      },
+    ],
+  },
+  {
+    id: 5,
+    user_id: "user-demo-5",
+    status: 4,
+    created_at: "2026-04-28T18:30:00",
+    order_products: [
+      {
+        product_id: 1,
+        quantity: 1,
+        product: { name: "Bistec con Papas", price: 4.5 },
+      },
+    ],
+  },
+];
 
 export default function OrdenesPage() {
   const [loading, setLoading] = useState(true);
@@ -76,6 +154,9 @@ export default function OrdenesPage() {
     );
   }
 
+  const displayOrders = orders.length > 0 ? orders : MOCK_ORDERS;
+  const isShowingMock = orders.length === 0;
+
   return (
     <div className="space-y-6">
       <div>
@@ -92,15 +173,21 @@ export default function OrdenesPage() {
         </div>
       )}
 
-      {orders.length === 0 ? (
-        <Card>
-          <CardContent className="flex flex-col items-center justify-center py-12">
-            <p className="text-muted-foreground text-center">
-              No hay órdenes disponibles
-            </p>
+      {orders.length === 0 && (
+        <Card className="border-blue-200/50 bg-blue-50/50">
+          <CardContent className="flex flex-col items-center justify-center py-6 gap-3">
+            <Info className="text-blue-600" size={24} />
+            <div className="text-center">
+              <p className="font-medium text-blue-900">Vista previa - Sin órdenes reales</p>
+              <p className="text-sm text-blue-700 mt-1">
+                A continuación se muestran ejemplos de cómo se verían las órdenes
+              </p>
+            </div>
           </CardContent>
         </Card>
-      ) : (
+      )}
+
+      {(orders.length > 0 || orders.length === 0) && (
         <div className="overflow-x-auto border border-border rounded-lg">
           <Table>
             <TableHeader>
@@ -115,7 +202,7 @@ export default function OrdenesPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {orders.map((order) => {
+              {displayOrders.map((order) => {
                 const status = STATUS_LABELS[order.status] || {
                   label: "Desconocido",
                   color: "text-gray-800",
