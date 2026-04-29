@@ -15,14 +15,18 @@ export async function GET(
     const query = url.search;
     const fullUrl = `${EXTERNAL_API}${path}${query}`;
 
-    console.log("[PROXY GET]", { slug: resolvedParams.slug, path, fullUrl });
+    const authHeader = req.headers.get("authorization");
+    console.log("[PROXY GET]", {
+      slug: resolvedParams.slug,
+      path,
+      fullUrl,
+      hasAuth: !!authHeader,
+    });
     const res = await fetch(fullUrl, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        ...(req.headers.get("authorization")
-          ? { authorization: req.headers.get("authorization")! }
-          : {}),
+        ...(authHeader ? { authorization: authHeader } : {}),
       },
     });
 
@@ -61,14 +65,20 @@ export async function POST(
     const path = getPathFromSlug(resolvedParams.slug);
     const fullUrl = `${EXTERNAL_API}${path}`;
     const body = await req.json();
-    console.log("[PROXY POST]", { slug: resolvedParams.slug, path, fullUrl, bodyKeys: Object.keys(body) });
+    const authHeader = req.headers.get("authorization");
+    console.log("[PROXY POST]", {
+      slug: resolvedParams.slug,
+      path,
+      fullUrl,
+      bodyKeys: Object.keys(body),
+      hasAuth: !!authHeader,
+      body,
+    });
     const res = await fetch(fullUrl, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        ...(req.headers.get("authorization")
-          ? { authorization: req.headers.get("authorization")! }
-          : {}),
+        ...(authHeader ? { authorization: authHeader } : {}),
       },
       body: JSON.stringify(body),
     });
