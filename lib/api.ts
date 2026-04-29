@@ -175,7 +175,7 @@ export const ingredientsAPI = {
 
   update: (id: number, name: string) =>
     request<ApiIngredient>(`/products/ingredients/${id}`, {
-      method: "PUT",
+      method: "PATCH",
       body: JSON.stringify({ name }),
     }),
 
@@ -197,7 +197,7 @@ export const productsAPI = {
 
   update: (id: number, data: CreateProductPayload) =>
     request<ApiProduct>(`/products/${id}`, {
-      method: "PUT",
+      method: "PATCH",
       body: JSON.stringify(data),
     }),
 
@@ -219,7 +219,7 @@ export const productTypesAPI = {
 
   update: (id: number, name: string) =>
     request<ApiProductType>(`/products/types/${id}`, {
-      method: "PUT",
+      method: "PATCH",
       body: JSON.stringify({ name }),
     }),
 
@@ -241,7 +241,7 @@ export const ordersAPI = {
 
   updateStatus: (id: number, status: number) =>
     request<ApiOrder>(`/orders/${id}`, {
-      method: "PUT",
+      method: "PATCH",
       body: JSON.stringify({ status }),
     }),
 };
