@@ -1,5 +1,4 @@
-const BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL ?? "https://aureon-restaurant-api.vercel.app";
+const BASE_URL = "/api";
 
 // ─── Token storage ────────────────────────────────────────────────────────────
 export const getToken = (): string | null =>
