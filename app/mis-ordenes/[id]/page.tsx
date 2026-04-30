@@ -189,76 +189,71 @@ export default function OrdenDetalle({ params }: { params: Promise<{ id: string 
 
         <div className="space-y-8">
           {/* Factura */}
-          <div className="print:bg-white print:p-8 bg-white rounded-lg border border-border shadow-sm">
-            {/* Header */}
-            <div className="border-b-2 border-gray-300 pb-6 mb-6">
-              <div className="flex justify-between items-start mb-6">
+          <div className="print:bg-white print:p-0 bg-white rounded-none print:rounded-none shadow-lg print:shadow-none">
+            {/* Encabezado */}
+            <div className="px-8 py-8 print:py-6 border-b-2 border-gray-200">
+              <div className="flex justify-between items-start mb-8">
                 <div>
-                  <h2 className="text-3xl font-bold text-gray-900">AUREON</h2>
-                  <p className="text-sm text-gray-600">Restaurante Dominicano</p>
+                  <h1 className="text-3xl print:text-2xl font-bold text-gray-900 tracking-tight">AUREON</h1>
+                  <p className="text-sm text-gray-600 mt-1">Restaurante Dominicano</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-2xl font-bold text-gray-900">FACTURA</p>
-                  <p className="text-sm text-gray-600">#{order.id}</p>
+                  <p className="text-xs text-gray-500 uppercase tracking-widest font-semibold">Factura</p>
+                  <p className="text-xl print:text-lg font-bold text-gray-900 mt-1">#{order.id}</p>
                 </div>
               </div>
 
-              {/* Metadata */}
+              {/* Información de Factura y Cliente */}
               <div className="grid grid-cols-2 gap-8 text-sm">
                 <div>
-                  <p className="text-gray-600 font-semibold mb-2">Información de Factura</p>
-                  <p className="text-gray-900">
-                    <strong>Fecha:</strong> {new Intl.DateTimeFormat("es-DO", {
+                  <p className="text-gray-500 uppercase text-xs font-semibold tracking-widest mb-3">Información de Factura</p>
+                  <div className="space-y-1.5">
+                    <p className="text-gray-900"><span className="font-medium">Fecha:</span> {new Intl.DateTimeFormat("es-DO", {
                       day: "2-digit",
-                      month: "long",
+                      month: "short",
                       year: "numeric",
-                    }).format(new Date(order.created_at || new Date()))}
-                  </p>
-                  <p className="text-gray-900">
-                    <strong>Hora:</strong> {new Intl.DateTimeFormat("es-DO", {
+                    }).format(new Date(order.created_at || new Date()))}</p>
+                    <p className="text-gray-900"><span className="font-medium">Hora:</span> {new Intl.DateTimeFormat("es-DO", {
                       hour: "2-digit",
                       minute: "2-digit",
-                    }).format(new Date(order.created_at || new Date()))}
-                  </p>
+                    }).format(new Date(order.created_at || new Date()))}</p>
+                  </div>
                 </div>
                 <div>
-                  <p className="text-gray-600 font-semibold mb-2">Información del Pedido</p>
-                  <p className="text-gray-900">
-                    <strong>Estado:</strong> {status.label}
-                  </p>
-                  <p className="text-gray-900">
-                    <strong>Total Artículos:</strong> {itemCount}
-                  </p>
+                  <p className="text-gray-500 uppercase text-xs font-semibold tracking-widest mb-3">Cliente</p>
+                  <div className="space-y-1.5">
+                    <p className="text-gray-900 font-medium">{user?.user_metadata?.first_name || ''} {user?.user_metadata?.last_name || ''}</p>
+                    <p className="text-gray-700 text-xs">{user?.email || ''}</p>
+                    <p className="text-gray-700 text-xs">{user?.user_metadata?.phone || ''}</p>
+                  </div>
                 </div>
               </div>
             </div>
 
-            {/* Tabla de ítems */}
-            <div className="mb-8">
+            {/* Tabla de Productos */}
+            <div className="px-8 py-6">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b-2 border-gray-300">
-                    <th className="text-left py-3 font-semibold text-gray-900">Descripción</th>
-                    <th className="text-center py-3 font-semibold text-gray-900 w-20">Cantidad</th>
-                    <th className="text-right py-3 font-semibold text-gray-900 w-24">Precio</th>
-                    <th className="text-right py-3 font-semibold text-gray-900 w-24">Subtotal</th>
+                    <th className="text-left py-3 font-semibold text-gray-900 text-xs uppercase tracking-wide">Descripción</th>
+                    <th className="text-center py-3 font-semibold text-gray-900 text-xs uppercase tracking-wide w-20">Cantidad</th>
+                    <th className="text-right py-3 font-semibold text-gray-900 text-xs uppercase tracking-wide w-28">Precio</th>
+                    <th className="text-right py-3 font-semibold text-gray-900 text-xs uppercase tracking-wide w-32">Subtotal</th>
                   </tr>
                 </thead>
                 <tbody>
                   {order.order_products.map((product, idx) => {
                     const lineTotal = (product.product?.price || 0) * (product.quantity ?? 1);
+                    const productName = product.product?.name ||
+                      (product.product_id ? `Producto #${product.product_id}` : `Artículo #${idx + 1}`);
                     return (
-                      <tr key={idx} className="border-b border-gray-200">
-                        <td className="py-3 text-gray-900 font-medium">
-                          {product.product?.name || `Producto #${product.product_id}`}
+                      <tr key={idx} className="border-b border-gray-100">
+                        <td className="py-4 text-gray-900">
+                          <p className="font-medium">{productName}</p>
                         </td>
-                        <td className="text-center py-3 text-gray-900">{product.quantity}</td>
-                        <td className="text-right py-3 text-gray-900">
-                          RD${(product.product?.price || 0).toFixed(2)}
-                        </td>
-                        <td className="text-right py-3 text-gray-900 font-medium">
-                          RD${lineTotal.toFixed(2)}
-                        </td>
+                        <td className="py-4 text-center text-gray-900">{product.quantity}</td>
+                        <td className="py-4 text-right text-gray-900">RD$ {(product.product?.price || 0).toFixed(2)}</td>
+                        <td className="py-4 text-right text-gray-900 font-semibold">RD$ {lineTotal.toFixed(2)}</td>
                       </tr>
                     );
                   })}
@@ -266,25 +261,25 @@ export default function OrdenDetalle({ params }: { params: Promise<{ id: string 
               </table>
             </div>
 
-            {/* Resumen de totales */}
-            <div className="flex justify-end mb-8">
-              <div className="w-80">
-                <div className="flex justify-between py-2 border-b border-gray-200">
+            {/* Resumen de Montos */}
+            <div className="px-8 py-6 border-t-2 border-gray-300">
+              <div className="max-w-xs ml-auto space-y-3">
+                <div className="flex justify-between text-sm">
                   <span className="text-gray-600">Subtotal</span>
-                  <span className="text-gray-900 font-medium">RD${subtotal.toFixed(2)}</span>
+                  <span className="text-gray-900 font-medium">RD$ {subtotal.toFixed(2)}</span>
                 </div>
-                <div className="flex justify-between py-3 border-t-2 border-gray-300 mt-2">
-                  <span className="font-bold text-gray-900 text-lg">TOTAL</span>
-                  <span className="font-bold text-gray-900 text-lg">RD${subtotal.toFixed(2)}</span>
+                <div className="flex justify-between pt-3 border-t-2 border-gray-300">
+                  <span className="font-bold text-gray-900">TOTAL</span>
+                  <span className="font-bold text-gray-900 text-lg">RD$ {subtotal.toFixed(2)}</span>
                 </div>
               </div>
             </div>
 
-            {/* Footer */}
-            <div className="border-t-2 border-gray-300 pt-6 text-center text-xs text-gray-600">
-              <p>¡Gracias por su compra!</p>
-              <p className="mt-1">Aureon Restaurante - Cocina Dominicana Auténtica</p>
-              <p className="mt-4 text-gray-400">Factura generada digitalmente</p>
+            {/* Pie de página */}
+            <div className="px-8 py-6 bg-gray-50 text-center border-t border-gray-200 print:border-t-0">
+              <p className="text-sm text-gray-700">Gracias por su compra</p>
+              <p className="text-xs text-gray-500 mt-2">Aureon Restaurante | Cocina Dominicana Auténtica</p>
+              <p className="text-xs text-gray-400 mt-3">Factura generada digitalmente</p>
             </div>
           </div>
 
