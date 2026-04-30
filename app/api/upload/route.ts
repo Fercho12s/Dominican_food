@@ -1,6 +1,10 @@
-import { writeFile, mkdir } from "fs/promises";
-import { join } from "path";
-import { existsSync } from "fs";
+import { v2 as cloudinary } from "cloudinary";
+
+cloudinary.config({
+  cloud_name: process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+});
 
 export async function POST(req: Request) {
   try {
@@ -16,26 +20,28 @@ export async function POST(req: Request) {
 
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
-    const timestamp = Date.now();
-    const safeName = file.name
-      .replace(/[^a-zA-Z0-9.-]/g, "-")
-      .toLowerCase();
-    const filename = `${timestamp}-${safeName}`;
 
-    const uploadDir = join(process.cwd(), "public", "uploads");
+    const uploadResult = await new Promise((resolve, reject) => {
+      const uploadStream = cloudinary.uploader.upload_stream(
+        {
+          folder: "aureon/dishes",
+          resource_type: "auto",
+          quality: "auto",
+        },
+        (error, result) => {
+          if (error) reject(error);
+          else resolve(result);
+        }
+      );
 
-    if (!existsSync(uploadDir)) {
-      await mkdir(uploadDir, { recursive: true });
-    }
-
-    const filepath = join(uploadDir, filename);
-    await writeFile(filepath, buffer);
+      uploadStream.end(buffer);
+    });
 
     return new Response(
       JSON.stringify({
-        url: `/uploads/${filename}`,
-        filename,
-        size: buffer.length
+        url: (uploadResult as any).secure_url,
+        public_id: (uploadResult as any).public_id,
+        size: (uploadResult as any).bytes,
       }),
       {
         status: 200,
@@ -43,10 +49,13 @@ export async function POST(req: Request) {
       }
     );
   } catch (err) {
-    console.error("[UPLOAD ERROR]", err);
+    console.error("[CLOUDINARY UPLOAD ERROR]", err);
     return new Response(
       JSON.stringify({
-        error: err instanceof Error ? err.message : "Upload failed"
+        error:
+          err instanceof Error
+            ? err.message
+            : "Upload to Cloudinary failed",
       }),
       {
         status: 500,
