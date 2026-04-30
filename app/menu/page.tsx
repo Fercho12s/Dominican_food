@@ -45,6 +45,7 @@ const MenuPage = () => {
     image: p.image_url ?? "/dishes/bistec-papas.png",
     description: p.description ?? undefined,
     category: getCategoryName(p.product_type),
+    stock: p.stock,
     ingredients: p.ingredients.map((ing) => ({ id: ing.id, name: ing.name })),
   }), []);
 

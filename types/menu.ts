@@ -11,6 +11,7 @@ export interface Dish {
   image: string;
   description?: string;
   ingredients?: Ingredient[];
+  stock: number;
   // legacy / frontend-only (no están en el backend)
   calories?: number;
   servings?: number;

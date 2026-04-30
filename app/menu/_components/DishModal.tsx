@@ -276,10 +276,22 @@ const DishModal = ({ dish, isOpen, onClose, allIngredients, onAdd }: DishModalPr
                 </div>
               )}
 
+              {/* Stock info */}
+              {dish.stock === 0 && (
+                <div className="p-3 bg-destructive/10 border border-destructive/20 rounded-lg">
+                  <p className="text-xs text-destructive font-medium">Agotado</p>
+                </div>
+              )}
+
               {/* Botón agregar */}
               <button
                 onClick={handleAdd}
-                className="w-full h-11 rounded-xl bg-primary text-primary-foreground font-semibold text-sm flex items-center justify-center gap-2 hover:bg-primary/90 active:scale-[0.98] transition-all"
+                disabled={dish.stock === 0}
+                className={`w-full h-11 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all ${
+                  dish.stock === 0
+                    ? "bg-muted text-muted-foreground cursor-not-allowed"
+                    : "bg-primary text-primary-foreground hover:bg-primary/90 active:scale-[0.98]"
+                }`}
               >
                 <Plus size={16} />
                 {removedIds.size === 0 && addedIds.size === 0

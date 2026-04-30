@@ -105,7 +105,12 @@ const CartSidebar = ({
                   </span>
                   <button
                     onClick={() => onUpdateQuantity(item.dish.id, 1)}
-                    className="w-5 h-5 rounded-full bg-primary text-primary-foreground flex items-center justify-center hover:bg-primary/80 transition-colors"
+                    disabled={item.quantity >= item.dish.stock}
+                    className={`w-5 h-5 rounded-full flex items-center justify-center transition-colors ${
+                      item.quantity >= item.dish.stock
+                        ? "bg-muted text-muted-foreground cursor-not-allowed"
+                        : "bg-primary text-primary-foreground hover:bg-primary/80 cursor-pointer"
+                    }`}
                   >
                     <Plus className="w-2.5 h-2.5" />
                   </button>

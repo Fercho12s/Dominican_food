@@ -72,10 +72,15 @@ const DishCard = memo(({ dish, isActive = false, onAdd, onClick, index = 0 }: Di
           <span className="text-2xl font-bold">RD$ {(dish.price * 150).toFixed(2)}</span>
           <button
             onClick={handleAdd}
-            className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
-              isActive
-                ? "bg-primary-foreground text-primary"
-                : "bg-primary text-primary-foreground group-hover:bg-primary-foreground group-hover:text-primary"
+            disabled={dish.stock === 0}
+            className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors ${
+              dish.stock === 0
+                ? "bg-muted cursor-not-allowed text-muted-foreground"
+                : `cursor-pointer ${
+                    isActive
+                      ? "bg-primary-foreground text-primary"
+                      : "bg-primary text-primary-foreground group-hover:bg-primary-foreground group-hover:text-primary"
+                  }`
             }`}
           >
             <Plus className="w-5 h-5" />
