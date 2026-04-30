@@ -16,7 +16,6 @@ import { useUserProfile } from "@/context/UserProfileContext";
 import { ordersAPI } from "@/lib/api";
 import { getEffectivePrice } from "@/lib/utils";
 import type { UserProfile, Invoice } from "@/types/user";
-import type { OrderProduct } from "@/lib/api";
 import InvoiceView from "./InvoiceView";
 
 /* ─── Vista previa de tarjeta ──────────────────────────────────────────────── */
@@ -248,17 +247,16 @@ const CheckoutView = ({
       return;
     }
 
-    // Construir array de productos con cantidades para que el backend decremente stock
-    const products: OrderProduct[] = cartItems.map((item) => ({
-      product_id: item.dish.id,
-      quantity: item.quantity,
-    }));
+    // Construir array de IDs (repetido por cantidad para que backend decremente stock)
+    const productIds = cartItems.flatMap((item) =>
+      Array<number>(item.quantity).fill(item.dish.id)
+    );
 
     try {
       setPaying(true);
 
       // Crear orden en la base de datos
-      const res = await ordersAPI.create(user.id, products);
+      const res = await ordersAPI.create(user.id, productIds);
       const orderId = res.order?.id || 0;
 
       // Guardar perfil si está marcado el checkbox

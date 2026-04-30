@@ -242,16 +242,11 @@ export const productTypesAPI = {
 };
 
 // ─── Orders ───────────────────────────────────────────────────────────────────
-export interface OrderProduct {
-  product_id: number;
-  quantity: number;
-}
-
 export const ordersAPI = {
-  create: (userId: string, products: OrderProduct[]) =>
+  create: (userId: string, productIds: number[]) =>
     request<CreateOrderResponse>("/orders", {
       method: "POST",
-      body: JSON.stringify({ user_id: userId, products }),
+      body: JSON.stringify({ user_id: userId, product_ids: productIds }),
     }),
 
   getAll: () => request<ApiOrderWithProducts[]>("/orders/"),
