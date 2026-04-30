@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
-import { ordersAPI, type ApiOrderWithProducts } from "@/lib/api";
+import { ordersAPI, productsAPI, type ApiOrderWithProducts } from "@/lib/api";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -30,10 +30,27 @@ export default function MisOrdenes() {
         try {
           setLoading(true);
           setError(null);
-          const data = await ordersAPI.getAll();
+          const [ordersData, productsData] = await Promise.all([
+            ordersAPI.getAll(),
+            productsAPI.getAll(),
+          ]);
+
           if (!controller.signal.aborted) {
-            const userOrders = data.filter((o) => o.user_id === user.id);
-            setOrders(userOrders.sort((a, b) => {
+            const userOrders = ordersData.filter((o) => o.user_id === user.id);
+            const enrichedOrders = userOrders.map((order) => ({
+              ...order,
+              order_products: order.order_products.map((op) => {
+                const fullProduct = productsData.find((p) => p.id === op.product_id);
+                return {
+                  ...op,
+                  product: fullProduct
+                    ? { name: fullProduct.name, price: fullProduct.price }
+                    : op.product,
+                };
+              }),
+            }));
+
+            setOrders(enrichedOrders.sort((a, b) => {
               if (!a.created_at) return 1;
               if (!b.created_at) return -1;
               return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
