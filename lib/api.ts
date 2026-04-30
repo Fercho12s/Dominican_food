@@ -1,5 +1,17 @@
 const BASE_URL = "/api";
 
+// Convert UUID to consistent integer (for API compatibility with integer user_id)
+export const uuidToUserId = (uuid: string): number => {
+  // Hash UUID to 32-bit integer using simple checksum
+  let hash = 0;
+  for (let i = 0; i < uuid.length; i++) {
+    const char = uuid.charCodeAt(i);
+    hash = ((hash << 5) - hash) + char;
+    hash = hash & hash; // Convert to 32-bit integer
+  }
+  return Math.abs(hash) % 2147483647; // Use positive 31-bit integer
+};
+
 // ─── Token storage ────────────────────────────────────────────────────────────
 export const getToken = (): string | null =>
   typeof window !== "undefined" ? localStorage.getItem("aureon_token") : null;
@@ -232,7 +244,7 @@ export const productTypesAPI = {
 // ─── Orders ───────────────────────────────────────────────────────────────────
 export const ordersAPI = {
   create: (userId: string, productIds: number[]) =>
-    request<CreateOrderResponse>("/orders/", {
+    request<CreateOrderResponse>("/orders", {
       method: "POST",
       body: JSON.stringify({ user_id: userId, product_ids: productIds }),
     }),
