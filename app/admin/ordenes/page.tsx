@@ -226,7 +226,7 @@ export default function OrdenesPage() {
                   bgColor: "bg-gray-100",
                 };
                 const productNames = order.order_products
-                  .map((op) => op.product?.name || `Producto ${op.product_id}`)
+                  .map((op, idx) => op.product?.name || (op.product_id ? `Producto #${op.product_id}` : `Artículo #${idx + 1}`))
                   .join(", ");
 
                 return (
