@@ -57,6 +57,7 @@ export default function MenuPage() {
   const [error, setError] = useState<string | null>(null);
   const [products, setProducts] = useState<ApiProduct[]>([]);
   const [types, setTypes] = useState<ApiProductType[]>([]);
+  const [ingredients, setIngredients] = useState<ApiIngredient[]>([]);
 
   const [searchTerm, setSearchTerm] = useState("");
   const [filterType, setFilterType] = useState<string | null>(null);
@@ -65,6 +66,7 @@ export default function MenuPage() {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [selectedIngredients, setSelectedIngredients] = useState<number[]>([]);
 
   const [formData, setFormData] = useState<CreateProductPayload>({
     name: "",
@@ -84,14 +86,16 @@ export default function MenuPage() {
   const loadData = async (signal?: AbortSignal) => {
     try {
       setLoading(true);
-      const [productsData, typesData] = await Promise.all([
+      const [productsData, typesData, ingredientsData] = await Promise.all([
         productsAPI.getAll(),
         productTypesAPI.getAll(),
+        ingredientsAPI.getAll(),
       ]);
 
       if (!signal?.aborted) {
         setProducts(productsData);
         setTypes(typesData);
+        setIngredients(ingredientsData);
       }
     } catch (err) {
       if (!signal?.aborted) {
@@ -116,8 +120,16 @@ export default function MenuPage() {
   }, [products, searchTerm, filterType]);
 
   const handleSave = async () => {
-    if (!formData.name || !formData.product_type) {
-      toast.error("Nombre y tipo son requeridos");
+    if (!formData.name.trim()) {
+      toast.error("El nombre del producto es requerido");
+      return;
+    }
+    if (!formData.product_type) {
+      toast.error("Debe seleccionar una categoría");
+      return;
+    }
+    if (formData.price <= 0) {
+      toast.error("El precio debe ser mayor a 0");
       return;
     }
 
@@ -131,17 +143,26 @@ export default function MenuPage() {
               : p
           )
         );
-        toast.success("Producto actualizado");
+        toast.success("✅ Producto actualizado correctamente");
       } else {
         const newProduct = await productsAPI.create(formData);
         setProducts((prev) => [...prev, newProduct]);
-        toast.success("Producto creado");
+        toast.success("✅ Producto creado correctamente");
       }
 
       setDialogOpen(false);
       resetForm();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Error al guardar");
+      const errorMsg = err instanceof Error ? err.message : "Error al guardar";
+      if (errorMsg.includes("500")) {
+        toast.error("Error del servidor", {
+          description: "El servidor rechazó la solicitud. Intenta con menos información o verifica los datos."
+        });
+      } else {
+        toast.error("Error al guardar", {
+          description: errorMsg
+        });
+      }
     }
   };
 
@@ -167,6 +188,7 @@ export default function MenuPage() {
     });
     setEditingId(null);
     setPreviewUrl(null);
+    setSelectedIngredients([]);
   };
 
   const handleImageUpload = async (file: File) => {
@@ -188,10 +210,15 @@ export default function MenuPage() {
       const { url } = await res.json();
       setFormData({ ...formData, image_url: url });
       setPreviewUrl(url);
-      toast.success("Imagen subida correctamente");
+      toast.success("✅ Imagen subida. Usa la URL del campo inferior si es necesario", {
+        description: `Ruta: ${url}`
+      });
     } catch (err) {
       toast.error(
-        err instanceof Error ? err.message : "Error al subir imagen"
+        err instanceof Error ? err.message : "Error al subir imagen",
+        {
+          description: "Intenta seleccionar otra imagen o usa una URL externa"
+        }
       );
     } finally {
       setUploadingImage(false);
@@ -241,98 +268,138 @@ export default function MenuPage() {
       </div>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>
+            <DialogTitle className="text-xl">
               {editingId ? "Editar Producto" : "Nuevo Producto"}
             </DialogTitle>
           </DialogHeader>
-          <div className="space-y-4">
-            <div>
-              <Label>Nombre *</Label>
-              <Input
-                value={formData.name}
-                onChange={(e) =>
-                  setFormData({ ...formData, name: e.target.value })
-                }
-                placeholder="Nombre del producto"
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
+          <div className="space-y-6">
+            <div className="space-y-4">
               <div>
-                <Label>Precio (RD$) *</Label>
+                <Label className="text-sm font-medium">
+                  Nombre del Producto <span className="text-destructive">*</span>
+                </Label>
                 <Input
-                  type="number"
-                  value={formData.price}
+                  value={formData.name}
                   onChange={(e) =>
+                    setFormData({ ...formData, name: e.target.value })
+                  }
+                  placeholder="ej: Bistec con Papas"
+                  className="mt-1.5"
+                />
+                <p className="text-xs text-muted-foreground mt-1">Nombre visible en el menú</p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label className="text-sm font-medium">
+                    Precio (RD$) <span className="text-destructive">*</span>
+                  </Label>
+                  <Input
+                    type="number"
+                    value={formData.price}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        price: Number(e.target.value),
+                      })
+                    }
+                    step="0.01"
+                    min="0"
+                    placeholder="0.00"
+                    className="mt-1.5"
+                  />
+                </div>
+                <div>
+                  <Label className="text-sm font-medium">
+                    Stock <span className="text-muted-foreground">(opcional)</span>
+                  </Label>
+                  <Input
+                    type="number"
+                    value={formData.stock}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        stock: Number(e.target.value),
+                      })
+                    }
+                    min="0"
+                    placeholder="0"
+                    className="mt-1.5"
+                  />
+                  <p className="text-xs text-muted-foreground mt-1">Cantidad disponible</p>
+                </div>
+              </div>
+
+              <div>
+                <Label className="text-sm font-medium">
+                  Categoría <span className="text-destructive">*</span>
+                </Label>
+                <Select
+                  value={String(formData.product_type)}
+                  onValueChange={(v) =>
                     setFormData({
                       ...formData,
-                      price: Number(e.target.value),
+                      product_type: Number(v),
                     })
                   }
-                  step="0.01"
-                />
-              </div>
-              <div>
-                <Label>Stock</Label>
-                <Input
-                  type="number"
-                  value={formData.stock}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      stock: Number(e.target.value),
-                    })
-                  }
-                />
+                >
+                  <SelectTrigger className="mt-1.5">
+                    <SelectValue placeholder="Selecciona una categoría" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {types.map((t) => (
+                      <SelectItem key={t.id} value={String(t.id)}>
+                        {t.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
             </div>
 
-            <div>
-              <Label>Tipo *</Label>
-              <Select
-                value={String(formData.product_type)}
-                onValueChange={(v) =>
-                  setFormData({
-                    ...formData,
-                    product_type: Number(v),
-                  })
-                }
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Selecciona tipo" />
-                </SelectTrigger>
-                <SelectContent>
-                  {types.map((t) => (
-                    <SelectItem key={t.id} value={String(t.id)}>
-                      {t.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+            <div className="space-y-3 pt-4 border-t">
+              <Label className="text-sm font-medium">Imagen del Producto</Label>
 
-            <div>
-              <Label>Imagen del Producto</Label>
-              <div className="space-y-2">
-                {(previewUrl || formData.image_url) && (
-                  <div className="relative w-full h-32 bg-muted rounded-md overflow-hidden">
+              {(previewUrl || formData.image_url) ? (
+                <div className="space-y-3">
+                  <div className="relative w-full h-40 bg-muted rounded-lg overflow-hidden shadow-sm">
                     <img
                       src={previewUrl || formData.image_url || ""}
                       alt="Preview"
                       className="w-full h-full object-cover"
                     />
+                    {uploadingImage && (
+                      <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
+                        <div className="text-white text-sm">Subiendo...</div>
+                      </div>
+                    )}
                   </div>
-                )}
-                <div className="flex gap-2">
-                  <label className="flex-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPreviewUrl(null);
+                      setFormData({ ...formData, image_url: "" });
+                    }}
+                    className="text-xs text-destructive hover:underline"
+                  >
+                    Limpiar imagen
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  <label>
                     <input
                       type="file"
                       accept="image/*"
                       onChange={(e) => {
                         const file = e.target.files?.[0];
                         if (file) {
+                          if (file.size > 5 * 1024 * 1024) {
+                            toast.error("La imagen debe pesar menos de 5MB");
+                            return;
+                          }
                           const reader = new FileReader();
                           reader.onload = (e) => {
                             setPreviewUrl(e.target?.result as string);
@@ -344,43 +411,73 @@ export default function MenuPage() {
                       disabled={uploadingImage}
                       className="hidden"
                     />
-                    <div className="border-2 border-dashed border-input rounded-md p-2 text-center cursor-pointer hover:bg-muted/50 transition">
+                    <div className="border-2 border-dashed border-input rounded-lg p-4 text-center cursor-pointer hover:bg-muted/50 transition-colors"
+                      onClick={(e) => e.currentTarget.parentElement?.querySelector('input')?.click()}>
                       {uploadingImage ? (
-                        <p className="text-sm text-muted-foreground">Subiendo...</p>
+                        <p className="text-sm font-medium text-muted-foreground">Subiendo imagen...</p>
                       ) : (
-                        <p className="text-sm text-muted-foreground">
-                          Haz click para subir imagen
-                        </p>
+                        <>
+                          <p className="text-sm font-medium">Haz click para seleccionar</p>
+                          <p className="text-xs text-muted-foreground">o arrastra una imagen aquí</p>
+                        </>
                       )}
                     </div>
                   </label>
+                  <p className="text-xs text-muted-foreground text-center">Máximo 5MB • JPG, PNG, WebP</p>
                 </div>
-              </div>
-              <div className="mt-2">
-                <p className="text-xs text-muted-foreground mb-1">O pega una URL:</p>
-                <Input
-                  value={formData.image_url || ""}
-                  onChange={(e) =>
-                    setFormData({ ...formData, image_url: e.target.value })
-                  }
-                  placeholder="https://..."
-                />
-              </div>
+              )}
             </div>
 
-            <div>
-              <Label>Descripción</Label>
+            <div className="space-y-3 pt-4 border-t">
+              <Label className="text-sm font-medium">
+                Descripción <span className="text-muted-foreground">(opcional)</span>
+              </Label>
               <textarea
                 value={formData.description || ""}
                 onChange={(e) =>
                   setFormData({ ...formData, description: e.target.value })
                 }
-                placeholder="Descripción del producto"
-                className="w-full h-20 px-3 py-2 border border-input rounded-md text-sm"
+                placeholder="ej: Carne de res a la parrilla acompañada de papas fritas y ensalada..."
+                className="w-full h-24 px-3 py-2 border border-input rounded-md text-sm resize-none focus:ring-2 focus:ring-[#ff9f03]/20 focus:border-[#ff9f03]"
+                maxLength={200}
               />
+              <p className="text-xs text-muted-foreground">
+                {formData.description?.length || 0}/200 caracteres
+              </p>
             </div>
 
-            <div className="flex gap-2 justify-end">
+            <div className="space-y-3 pt-4 border-t">
+              <Label className="text-sm font-medium">
+                Ingredientes <span className="text-muted-foreground">(opcional)</span>
+              </Label>
+              <div className="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto p-2 border border-input rounded-md">
+                {ingredients.length === 0 ? (
+                  <p className="text-xs text-muted-foreground col-span-2">No hay ingredientes disponibles</p>
+                ) : (
+                  ingredients.map((ingredient) => (
+                    <label key={ingredient.id} className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={selectedIngredients.includes(ingredient.id || 0)}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setSelectedIngredients([...selectedIngredients, ingredient.id || 0]);
+                          } else {
+                            setSelectedIngredients(
+                              selectedIngredients.filter((id) => id !== ingredient.id)
+                            );
+                          }
+                        }}
+                        className="rounded border-input cursor-pointer"
+                      />
+                      <span className="text-sm">{ingredient.name}</span>
+                    </label>
+                  ))
+                )}
+              </div>
+            </div>
+
+            <div className="flex gap-2 justify-end pt-4 border-t">
               <Button
                 variant="outline"
                 onClick={() => setDialogOpen(false)}
@@ -389,9 +486,10 @@ export default function MenuPage() {
               </Button>
               <Button
                 onClick={handleSave}
-                className="bg-[#ff9f03] hover:bg-[#ff9f03]/90 text-black"
+                disabled={!formData.name || !formData.product_type || uploadingImage}
+                className="bg-[#ff9f03] hover:bg-[#ff9f03]/90 text-black font-medium"
               >
-                Guardar
+                {editingId ? "Actualizar Producto" : "Crear Producto"}
               </Button>
             </div>
           </div>
