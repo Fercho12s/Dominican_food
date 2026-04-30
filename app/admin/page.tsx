@@ -100,7 +100,7 @@ export default function AdminDashboard() {
     [products]
   );
   const pendingOrders = useMemo(
-    () => orders.filter((o) => o.status === 0),
+    () => orders.filter((o) => o.status === 5),
     [orders]
   );
   const totalInventoryValue = useMemo(
