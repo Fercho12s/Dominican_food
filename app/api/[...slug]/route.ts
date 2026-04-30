@@ -79,7 +79,7 @@ export async function POST(
     let body = await req.json();
     const authHeader = req.headers.get("authorization");
 
-    // Note: /orders endpoint requires user_id in body (UUID string format)
+    // Note: /orders endpoint requires user_id as string (UUID from auth)
 
     console.log("[PROXY POST]", {
       slug: resolvedParams.slug,
