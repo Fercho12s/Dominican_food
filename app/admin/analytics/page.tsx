@@ -41,8 +41,24 @@ export default function AnalyticsPage() {
         ]);
 
         if (!controller.signal.aborted) {
+          // Enriquecer órdenes con datos completos de productos
+          const enrichedOrders = ordersData.map((order) => ({
+            ...order,
+            order_products: order.order_products.map((op) => {
+              const fullProduct = productsData.find(
+                (p) => p.id === op.product_id
+              );
+              return {
+                ...op,
+                product: fullProduct
+                  ? { name: fullProduct.name, price: fullProduct.price }
+                  : op.product,
+              };
+            }),
+          }));
+
           setProducts(productsData);
-          setOrders(ordersData);
+          setOrders(enrichedOrders);
           setTypes(typesData);
         }
       } catch (err) {

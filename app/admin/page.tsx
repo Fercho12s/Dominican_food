@@ -48,18 +48,35 @@ export default function AdminDashboard() {
         ]);
 
         if (!controller.signal.aborted) {
-          setProducts(
-            results[0].status === "fulfilled" ? results[0].value : []
-          );
-          setIngredients(
-            results[1].status === "fulfilled" ? results[1].value : []
-          );
-          setTypes(
-            results[2].status === "fulfilled" ? results[2].value : []
-          );
-          setOrders(
-            results[3].status === "fulfilled" ? results[3].value : []
-          );
+          const productsData =
+            results[0].status === "fulfilled" ? results[0].value : [];
+          const ingredientsData =
+            results[1].status === "fulfilled" ? results[1].value : [];
+          const typesData =
+            results[2].status === "fulfilled" ? results[2].value : [];
+          const ordersData =
+            results[3].status === "fulfilled" ? results[3].value : [];
+
+          // Enriquecer órdenes con datos completos de productos
+          const enrichedOrders = ordersData.map((order) => ({
+            ...order,
+            order_products: order.order_products.map((op) => {
+              const fullProduct = productsData.find(
+                (p) => p.id === op.product_id
+              );
+              return {
+                ...op,
+                product: fullProduct
+                  ? { name: fullProduct.name, price: fullProduct.price }
+                  : op.product,
+              };
+            }),
+          }));
+
+          setProducts(productsData);
+          setIngredients(ingredientsData);
+          setTypes(typesData);
+          setOrders(enrichedOrders);
         }
       } catch (err) {
         if (!controller.signal.aborted) {
