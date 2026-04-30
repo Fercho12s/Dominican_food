@@ -94,7 +94,7 @@ const HeroSection = () => {
           >
             <div className="relative aspect-[4/5] max-h-[420px] rounded-3xl overflow-hidden">
               <Image
-                src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=800"
+                src="https://i.pinimg.com/1200x/72/d9/af/72d9af964d384fc2a16fd087c1062a7c.jpg"
                 alt="Comida dominicana deliciosa"
                 fill
                 className="object-cover"
