@@ -55,7 +55,7 @@ const Header = () => {
               <div className="flex h-10 w-10 items-center justify-center">
                 <ChefHat size={24} className="text-[#ff9f03]" strokeWidth={1.5} />
               </div>
-              <span className="text-lg font-bold tracking-tight text-foreground leading-none">
+              <span className="text-xl font-serif font-bold tracking-tight text-foreground leading-none" style={{ fontFamily: 'var(--font-playfair)' }}>
                 Aureon
               </span>
             </Link>
