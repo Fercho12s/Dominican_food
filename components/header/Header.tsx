@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { MapPin, Menu, X, LogIn, ChefHat, LogOut, User, LayoutDashboard, ShoppingBag } from "lucide-react";
+import { Menu, X, LogIn, ChefHat, LogOut, User, LayoutDashboard, ShoppingBag } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
@@ -101,14 +101,6 @@ const Header = () => {
 
             {/* Right Section */}
             <div className="flex items-center gap-6">
-              {/* Location */}
-              <div className="hidden lg:flex items-center gap-1.5 text-muted-foreground">
-                <MapPin size={14} />
-                <span className="text-sm font-medium">Santo Domingo</span>
-              </div>
-
-              {/* Divider */}
-              <div className="hidden lg:block w-px h-5 bg-border" />
 
               {/* Auth Section */}
               {!isLoading && (
