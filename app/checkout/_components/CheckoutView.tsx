@@ -13,7 +13,7 @@ import type { CartItem } from "@/types/menu";
 import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 import { useUserProfile } from "@/context/UserProfileContext";
-import { ordersAPI } from "@/lib/api";
+import { ordersAPI, productsAPI } from "@/lib/api";
 import { getEffectivePrice } from "@/lib/utils";
 import type { UserProfile, Invoice } from "@/types/user";
 import InvoiceView from "./InvoiceView";
@@ -258,6 +258,31 @@ const CheckoutView = ({
       // Crear orden en la base de datos
       const res = await ordersAPI.create(user.id, productIds);
       const orderId = res.order?.id || 0;
+
+      // Actualizar stock de cada producto
+      for (const item of cartItems) {
+        if (!item.dish.id) continue;
+        try {
+          // Obtenemos el producto actual para no perder otros datos
+          const allProducts = await productsAPI.getAll();
+          const product = allProducts.find(p => p.id === item.dish.id);
+
+          if (product && item.dish.id) {
+            const newStock = Math.max(0, product.stock - item.quantity);
+            await productsAPI.update(item.dish.id, {
+              name: product.name,
+              price: product.price || 0,
+              stock: newStock,
+              product_type: product.product_type || 1,
+              image_url: product.image_url ?? null,
+              description: product.description ?? null,
+            });
+          }
+        } catch (err) {
+          console.error(`Error actualizando stock del producto ${item.dish.id}:`, err);
+          // Continuamos aunque falle la actualización de stock
+        }
+      }
 
       // Guardar perfil si está marcado el checkbox
       if (saveProfileCheckbox) {
