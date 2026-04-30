@@ -27,7 +27,12 @@ import {
 } from "@/components/ui/table";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
-import { ingredientsAPI, ApiIngredient } from "@/lib/api";
+import {
+  ingredientsAPI,
+  ApiIngredient,
+  productsAPI,
+  extractIngredientsFromProducts,
+} from "@/lib/api";
 import { Loader2, Plus, Edit2, Trash2, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
 
@@ -49,8 +54,10 @@ export default function IngredientesPage() {
   const loadIngredients = async () => {
     try {
       setLoading(true);
-      const data = await ingredientsAPI.getAll();
-      setIngredients(data);
+      setError(null);
+      const products = await productsAPI.getAll();
+      const ingredients = extractIngredientsFromProducts(products);
+      setIngredients(ingredients);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error al cargar");
     } finally {
@@ -180,7 +187,7 @@ export default function IngredientesPage() {
           <div className="flex flex-col gap-1 flex-1">
             <p className="text-sm font-medium text-destructive">Error al cargar ingredientes</p>
             <p className="text-xs text-destructive/90">{error}</p>
-            <p className="text-xs text-destructive/70 mt-2">Puedes seguir creando nuevos ingredientes. El servicio de consulta tiene problemas, pero las operaciones pueden funcionar.</p>
+            <p className="text-xs text-destructive/70 mt-2">Puedes seguir creando y editando ingredientes. Solo la carga inicial tiene problemas.</p>
           </div>
         </div>
       )}

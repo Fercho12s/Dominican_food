@@ -36,7 +36,7 @@ import { Label } from "@/components/ui/label";
 import {
   productsAPI,
   productTypesAPI,
-  ingredientsAPI,
+  extractIngredientsFromProducts,
   ApiProduct,
   ApiProductType,
   ApiIngredient,
@@ -86,16 +86,16 @@ export default function MenuPage() {
   const loadData = async (signal?: AbortSignal) => {
     try {
       setLoading(true);
-      const [productsData, typesData, ingredientsData] = await Promise.all([
+      const [productsData, typesData] = await Promise.all([
         productsAPI.getAll(),
         productTypesAPI.getAll(),
-        ingredientsAPI.getAll(),
       ]);
 
       if (!signal?.aborted) {
         setProducts(productsData);
         setTypes(typesData);
-        setIngredients(ingredientsData);
+        // Extract unique ingredients from products
+        setIngredients(extractIngredientsFromProducts(productsData));
       }
     } catch (err) {
       if (!signal?.aborted) {

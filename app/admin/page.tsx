@@ -13,9 +13,9 @@ import {
 } from "@/components/ui/table";
 import {
   productsAPI,
-  ingredientsAPI,
   productTypesAPI,
   ordersAPI,
+  extractIngredientsFromProducts,
   ApiProduct,
   ApiIngredient,
   ApiProductType,
@@ -42,7 +42,6 @@ export default function AdminDashboard() {
 
         const results = await Promise.allSettled([
           productsAPI.getAll(),
-          ingredientsAPI.getAll(),
           productTypesAPI.getAll(),
           ordersAPI.getAll(),
         ]);
@@ -50,12 +49,13 @@ export default function AdminDashboard() {
         if (!controller.signal.aborted) {
           const productsData =
             results[0].status === "fulfilled" ? results[0].value : [];
-          const ingredientsData =
-            results[1].status === "fulfilled" ? results[1].value : [];
           const typesData =
-            results[2].status === "fulfilled" ? results[2].value : [];
+            results[1].status === "fulfilled" ? results[1].value : [];
           const ordersData =
-            results[3].status === "fulfilled" ? results[3].value : [];
+            results[2].status === "fulfilled" ? results[2].value : [];
+
+          // Extract unique ingredients from products
+          const ingredientsData = extractIngredientsFromProducts(productsData);
 
           // Enriquecer órdenes con datos completos de productos
           const enrichedOrders = ordersData.map((order) => ({

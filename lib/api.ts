@@ -257,3 +257,18 @@ export const ordersAPI = {
       body: JSON.stringify({ status }),
     }),
 };
+
+// ─── Utility: Extract unique ingredients from products ────────────────────────
+export function extractIngredientsFromProducts(products: ApiProductWithIngredients[]): ApiIngredient[] {
+  const ingredientMap = new Map<number, ApiIngredient>();
+
+  products.forEach((product) => {
+    product.ingredients.forEach((ingredient) => {
+      if (!ingredientMap.has(ingredient.id)) {
+        ingredientMap.set(ingredient.id, ingredient);
+      }
+    });
+  });
+
+  return Array.from(ingredientMap.values());
+}
