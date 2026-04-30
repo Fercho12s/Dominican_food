@@ -174,20 +174,20 @@ export default function OrdenesPage() {
       )}
 
       {orders.length === 0 && (
-        <Card className="border-blue-200/50 bg-blue-50/50">
-          <CardContent className="flex flex-col items-center justify-center py-6 gap-3">
-            <Info className="text-blue-600" size={24} />
+        <Card className="border-border/50">
+          <CardContent className="flex flex-col items-center justify-center py-12 gap-3">
+            <AlertCircle className="text-muted-foreground" size={32} />
             <div className="text-center">
-              <p className="font-medium text-blue-900">Vista previa - Sin órdenes reales</p>
-              <p className="text-sm text-blue-700 mt-1">
-                A continuación se muestran ejemplos de cómo se verían las órdenes
+              <p className="font-medium text-foreground">Sin órdenes</p>
+              <p className="text-sm text-muted-foreground mt-1">
+                No hay órdenes registradas aún
               </p>
             </div>
           </CardContent>
         </Card>
       )}
 
-      {(orders.length > 0 || orders.length === 0) && (
+      {orders.length > 0 && (
         <div className="overflow-x-auto border border-border rounded-lg">
           <Table>
             <TableHeader>
@@ -202,7 +202,7 @@ export default function OrdenesPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {displayOrders.map((order) => {
+              {orders.map((order) => {
                 const status = STATUS_LABELS[order.status] || {
                   label: "Desconocido",
                   color: "text-gray-800",
@@ -233,14 +233,14 @@ export default function OrdenesPage() {
                         disabled={updatingId === order.id}
                       >
                         <SelectTrigger className="w-40">
-                          <SelectValue />
+                          <SelectValue placeholder={status.label} />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="0">Pendiente</SelectItem>
-                          <SelectItem value="1">En preparación</SelectItem>
-                          <SelectItem value="2">Listo</SelectItem>
-                          <SelectItem value="3">Entregado</SelectItem>
-                          <SelectItem value="4">Cancelado</SelectItem>
+                          <SelectItem value="1">Listo</SelectItem>
+                          <SelectItem value="2">Cancelado</SelectItem>
+                          <SelectItem value="3">En preparación</SelectItem>
+                          <SelectItem value="4">Entregado</SelectItem>
+                          <SelectItem value="5">Pendiente</SelectItem>
                         </SelectContent>
                       </Select>
                     </TableCell>
