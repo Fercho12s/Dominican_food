@@ -69,7 +69,7 @@ const DishCard = memo(({ dish, isActive = false, onAdd, onClick, index = 0 }: Di
         </p>
 
         <div className="flex items-center justify-between">
-          <span className="text-2xl font-bold">${dish.price.toFixed(2)}</span>
+          <span className="text-2xl font-bold">RD$ {(dish.price * 150).toFixed(2)}</span>
           <button
             onClick={handleAdd}
             className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
