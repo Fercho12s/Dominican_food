@@ -294,7 +294,7 @@ export default function MenuPage() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <Label className="text-sm font-medium">
-                    Precio (RD$) <span className="text-destructive">*</span>
+                    Precio (USD) <span className="text-destructive">*</span>
                   </Label>
                   <Input
                     type="number"
@@ -574,7 +574,7 @@ export default function MenuPage() {
               <CardContent className="space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-2xl font-bold text-[#ff9f03]">
-                    RD${product.price}
+                    RD$ {(product.price * 150).toFixed(2)}
                   </span>
                   <span className="text-sm text-muted-foreground">
                     Stock: {product.stock}
