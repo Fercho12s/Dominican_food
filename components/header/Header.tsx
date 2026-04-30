@@ -51,13 +51,10 @@ const Header = () => {
         <div className="mx-auto max-w-[1200px] px-5 sm:px-8 lg:px-12">
           <div className="flex h-20 items-center justify-between">
             {/* Logo */}
-            <Link href="/" className="flex items-center gap-2.5 flex-shrink-0">
+            <Link href="/" className="flex items-center flex-shrink-0">
               <div className="flex h-10 w-10 items-center justify-center">
                 <ChefHat size={24} className="text-[#ff9f03]" strokeWidth={1.5} />
               </div>
-              <span className="text-lg font-bold tracking-tight text-foreground leading-none">
-                Aureon
-              </span>
             </Link>
 
             {/* Desktop Navigation - Centered */}
