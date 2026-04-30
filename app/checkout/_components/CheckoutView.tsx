@@ -241,6 +241,12 @@ const CheckoutView = ({
       return;
     }
 
+    // Validar que todos los items tengan ID válido
+    if (cartItems.some((item) => !item.dish.id)) {
+      toast.error("Error: Algunos productos no tienen ID válido");
+      return;
+    }
+
     // Construir array de IDs (repetido por cantidad)
     const productIds = cartItems.flatMap((item) =>
       Array<number>(item.quantity).fill(item.dish.id)
