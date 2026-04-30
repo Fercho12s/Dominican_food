@@ -33,27 +33,7 @@ export default function MisOrdenes() {
           const data = await ordersAPI.getAll();
           if (!controller.signal.aborted) {
             const userOrders = data.filter((o) => o.user_id === user.id);
-            // Agregar orden estática de prueba
-            const testOrder: ApiOrderWithProducts = {
-              id: 999,
-              user_id: user.id,
-              status: 1,
-              created_at: new Date().toISOString(),
-              order_products: [
-                {
-                  product_id: 1,
-                  quantity: 2,
-                  product: { name: "Mangú", price: 150 }
-                },
-                {
-                  product_id: 2,
-                  quantity: 1,
-                  product: { name: "Queso de Freír", price: 100 }
-                }
-              ]
-            };
-            const allOrders = [testOrder, ...userOrders];
-            setOrders(allOrders.sort((a, b) => {
+            setOrders(userOrders.sort((a, b) => {
               if (!a.created_at) return 1;
               if (!b.created_at) return -1;
               return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
@@ -77,15 +57,17 @@ export default function MisOrdenes() {
 
   if (isLoading || loading) {
     return (
-      <div className="space-y-6">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Tus Órdenes</h1>
-          <p className="text-muted-foreground mt-2">Historial de tus pedidos</p>
-        </div>
-        <div className="flex items-center justify-center min-h-[400px]">
-          <div className="flex flex-col items-center gap-3">
-            <Loader2 className="animate-spin text-[#ff9f03]" size={32} />
-            <p className="text-muted-foreground">Cargando órdenes...</p>
+      <div className="min-h-screen bg-background">
+        <div className="mx-auto max-w-7xl px-6 sm:px-8 lg:px-10 py-12 sm:py-16">
+          <div>
+            <h1 className="text-4xl sm:text-5xl font-bold tracking-tight">Tus Órdenes</h1>
+            <p className="text-lg text-muted-foreground mt-3">Historial de tus pedidos</p>
+          </div>
+          <div className="flex items-center justify-center min-h-[400px]">
+            <div className="flex flex-col items-center gap-3">
+              <Loader2 className="animate-spin text-[#ff9f03]" size={32} />
+              <p className="text-muted-foreground">Cargando órdenes...</p>
+            </div>
           </div>
         </div>
       </div>
@@ -97,87 +79,93 @@ export default function MisOrdenes() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Tus Órdenes</h1>
-          <p className="text-muted-foreground mt-2">
-            Historial completo de {orders.length} {orders.length === 1 ? "orden" : "órdenes"}
-          </p>
+    <div className="min-h-screen bg-background">
+      <div className="mx-auto max-w-7xl px-6 sm:px-8 lg:px-10 py-12 sm:py-16">
+        <div className="space-y-8">
+          {/* Header */}
+          <div className="space-y-3">
+            <h1 className="text-4xl sm:text-5xl font-bold tracking-tight">Tus Órdenes</h1>
+            <p className="text-lg text-muted-foreground">
+              Historial completo de {orders.length} {orders.length === 1 ? "orden" : "órdenes"}
+            </p>
+          </div>
+
+          {error && (
+            <div className="rounded-xl border border-destructive/20 bg-destructive/10 p-5 flex gap-3">
+              <AlertCircle className="text-destructive shrink-0 mt-0.5" size={20} />
+              <div className="text-sm text-destructive">{error}</div>
+            </div>
+          )}
+
+          {orders.length === 0 ? (
+            <Card className="border-dashed">
+              <CardContent className="flex flex-col items-center justify-center py-16 sm:py-20">
+                <ShoppingBag className="w-14 h-14 text-muted-foreground/30 mb-6" />
+                <h3 className="text-xl font-semibold text-foreground mb-3">Sin órdenes aún</h3>
+                <p className="text-sm text-muted-foreground mb-8 text-center max-w-xs">
+                  No tienes órdenes registradas. ¡Realiza tu primer pedido en nuestro menú!
+                </p>
+                <Link
+                  href="/menu"
+                  className="px-6 py-2.5 bg-[#ff9f03] text-black rounded-lg hover:bg-[#ff9f03]/90 transition-colors font-medium"
+                >
+                  Explorar Menú
+                </Link>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="space-y-6">
+              {orders.map((order) => {
+                const status = STATUS_LABELS[order.status] || {
+                  label: "Desconocido",
+                  color: "bg-gray-100 text-gray-800",
+                };
+                const itemCount = order.order_products.reduce(
+                  (sum, p) => sum + (p.quantity ?? 1),
+                  0
+                );
+                const orderDate = order.created_at
+                  ? new Intl.DateTimeFormat("es-DO", {
+                      day: "2-digit",
+                      month: "short",
+                      year: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    }).format(new Date(order.created_at))
+                  : "Fecha desconocida";
+
+                return (
+                  <Link key={order.id} href={`/mis-ordenes/${order.id}`}>
+                    <Card className="hover:shadow-lg transition-all duration-200 cursor-pointer border-border/60 hover:border-[#ff9f03]/30">
+                      <CardContent className="p-4">
+                        <div className="flex items-center justify-between gap-4">
+                          <div className="space-y-2 flex-1 min-w-0">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <h3 className="font-semibold text-base text-foreground">
+                                Orden #{order.id}
+                              </h3>
+                              <Badge className={`${status.color} text-xs`}>{status.label}</Badge>
+                            </div>
+                            <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 text-xs text-muted-foreground">
+                              <span className="flex items-center gap-1.5">
+                                <span className="font-medium">{itemCount}</span>
+                                {itemCount === 1 ? "artículo" : "artículos"}
+                              </span>
+                              <span className="hidden sm:inline">•</span>
+                              <span>{orderDate}</span>
+                            </div>
+                          </div>
+                          <ChevronRight className="w-5 h-5 text-muted-foreground flex-shrink-0" />
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </Link>
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
-
-      {error && (
-        <div className="rounded-lg border border-destructive/20 bg-destructive/10 p-4 flex gap-3">
-          <AlertCircle className="text-destructive shrink-0" size={20} />
-          <div className="text-sm text-destructive">{error}</div>
-        </div>
-      )}
-
-      {orders.length === 0 ? (
-        <Card>
-          <CardContent className="flex flex-col items-center justify-center py-12">
-            <ShoppingBag className="w-12 h-12 text-muted-foreground/40 mb-4" />
-            <h3 className="text-lg font-semibold text-foreground mb-2">Sin órdenes aún</h3>
-            <p className="text-sm text-muted-foreground mb-6">
-              No tienes órdenes registradas. ¡Realiza tu primer pedido!
-            </p>
-            <Link
-              href="/menu"
-              className="px-6 py-2 bg-[#ff9f03] text-white rounded-lg hover:bg-[#ff9f03]/90 transition-colors font-medium"
-            >
-              Ir al Menú
-            </Link>
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="grid gap-4">
-          {orders.map((order) => {
-            const status = STATUS_LABELS[order.status] || {
-              label: "Desconocido",
-              color: "bg-gray-100 text-gray-800",
-            };
-            const itemCount = order.order_products.reduce(
-              (sum, p) => sum + (p.quantity ?? 1),
-              0
-            );
-            const orderDate = order.created_at
-              ? new Intl.DateTimeFormat("es-DO", {
-                  day: "2-digit",
-                  month: "short",
-                  year: "numeric",
-                  hour: "2-digit",
-                  minute: "2-digit",
-                }).format(new Date(order.created_at))
-              : "Fecha desconocida";
-
-            return (
-              <Link key={order.id} href={`/mis-ordenes/${order.id}`}>
-                <Card className="hover:shadow-md transition-shadow cursor-pointer">
-                  <CardContent className="p-6">
-                    <div className="flex items-center justify-between">
-                      <div className="space-y-2 flex-1">
-                        <div className="flex items-center gap-3">
-                          <h3 className="font-semibold text-foreground">
-                            Orden #{order.id}
-                          </h3>
-                          <Badge className={status.color}>{status.label}</Badge>
-                        </div>
-                        <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                          <span>{itemCount} {itemCount === 1 ? "artículo" : "artículos"}</span>
-                          <span>•</span>
-                          <span>{orderDate}</span>
-                        </div>
-                      </div>
-                      <ChevronRight className="w-5 h-5 text-muted-foreground flex-shrink-0" />
-                    </div>
-                  </CardContent>
-                </Card>
-              </Link>
-            );
-          })}
-        </div>
-      )}
     </div>
   );
 }
