@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, use } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
-import { ordersAPI, type ApiOrderWithProducts } from "@/lib/api";
+import { ordersAPI, productsAPI, type ApiOrderWithProducts } from "@/lib/api";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -11,7 +11,8 @@ import { STATUS_LABELS } from "@/lib/constants";
 import { AlertCircle, Loader2, ArrowLeft } from "lucide-react";
 import Link from "next/link";
 
-export default function OrdenDetalle({ params }: { params: { id: string } }) {
+export default function OrdenDetalle({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
   const { user, isLoading: userLoading } = useAuth();
   const router = useRouter();
   const [order, setOrder] = useState<ApiOrderWithProducts | null>(null);
@@ -30,8 +31,12 @@ export default function OrdenDetalle({ params }: { params: { id: string } }) {
         try {
           setLoading(true);
           setError(null);
-          const data = await ordersAPI.getAll();
-          const foundOrder = data.find((o) => o.id === parseInt(params.id));
+          const [ordersData, productsData] = await Promise.all([
+            ordersAPI.getAll(),
+            productsAPI.getAll(),
+          ]);
+
+          const foundOrder = ordersData.find((o) => o.id === parseInt(id));
 
           if (!controller.signal.aborted) {
             if (!foundOrder) {
@@ -42,7 +47,22 @@ export default function OrdenDetalle({ params }: { params: { id: string } }) {
               setError("No tienes permiso para ver esta orden");
               return;
             }
-            setOrder(foundOrder);
+
+            // Enriquecer productos con datos completos
+            const enrichedOrder = {
+              ...foundOrder,
+              order_products: foundOrder.order_products.map((op) => {
+                const fullProduct = productsData.find((p) => p.id === op.product_id);
+                return {
+                  ...op,
+                  product: fullProduct
+                    ? { name: fullProduct.name, price: fullProduct.price }
+                    : op.product,
+                };
+              }),
+            };
+
+            setOrder(enrichedOrder);
           }
         } catch (err) {
           if (!controller.signal.aborted) {
@@ -58,7 +78,7 @@ export default function OrdenDetalle({ params }: { params: { id: string } }) {
       loadOrder();
       return () => controller.abort();
     }
-  }, [user, userLoading, params.id, router]);
+  }, [user, userLoading, id, router]);
 
   if (userLoading || loading) {
     return (
