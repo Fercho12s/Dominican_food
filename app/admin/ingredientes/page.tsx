@@ -136,7 +136,7 @@ export default function IngredientesPage() {
       </div>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent>
+        <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>
               {editingId ? "Editar Ingrediente" : "Nuevo Ingrediente"}
@@ -150,10 +150,12 @@ export default function IngredientesPage() {
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Nombre del ingrediente"
                 autoFocus
+                className="mt-1.5"
               />
+              <p className="text-xs text-muted-foreground mt-1">Nombre único del ingrediente</p>
             </div>
 
-            <div className="flex gap-2 justify-end">
+            <div className="flex gap-2 justify-end pt-4 border-t">
               <Button
                 variant="outline"
                 onClick={() => setDialogOpen(false)}
@@ -162,6 +164,7 @@ export default function IngredientesPage() {
               </Button>
               <Button
                 onClick={handleSave}
+                disabled={!name.trim()}
                 className="bg-[#ff9f03] hover:bg-[#ff9f03]/90 text-black"
               >
                 Guardar

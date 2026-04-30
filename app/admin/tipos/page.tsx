@@ -148,7 +148,7 @@ export default function TiposPage() {
       </div>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent>
+        <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>
               {editingId ? "Editar Tipo" : "Nuevo Tipo"}
@@ -162,10 +162,12 @@ export default function TiposPage() {
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Nombre del tipo"
                 autoFocus
+                className="mt-1.5"
               />
+              <p className="text-xs text-muted-foreground mt-1">Usada para agrupar productos</p>
             </div>
 
-            <div className="flex gap-2 justify-end">
+            <div className="flex gap-2 justify-end pt-4 border-t">
               <Button
                 variant="outline"
                 onClick={() => setDialogOpen(false)}
@@ -174,6 +176,7 @@ export default function TiposPage() {
               </Button>
               <Button
                 onClick={handleSave}
+                disabled={!name.trim()}
                 className="bg-[#ff9f03] hover:bg-[#ff9f03]/90 text-black"
               >
                 Guardar
