@@ -222,9 +222,7 @@ export default function OrdenDetalle({ params }: { params: Promise<{ id: string 
                 <div>
                   <p className="text-gray-500 uppercase text-xs font-semibold tracking-widest mb-3">Cliente</p>
                   <div className="space-y-1.5">
-                    <p className="text-gray-900 font-medium">{user?.user_metadata?.first_name || ''} {user?.user_metadata?.last_name || ''}</p>
-                    <p className="text-gray-700 text-xs">{user?.email || ''}</p>
-                    <p className="text-gray-700 text-xs">{user?.user_metadata?.phone || ''}</p>
+                    <p className="text-gray-900 font-medium">{user?.email || 'Cliente'}</p>
                   </div>
                 </div>
               </div>
@@ -284,8 +282,8 @@ export default function OrdenDetalle({ params }: { params: Promise<{ id: string 
           </div>
 
           {/* Detalles adicionales */}
-          <div className="grid gap-6 lg:grid-cols-3">
-            <div className="lg:col-span-2">
+          <div className="grid gap-6 lg:grid-cols-2">
+            <div>
               <Card>
                 <CardHeader>
                   <CardTitle>Detalles de la orden</CardTitle>
@@ -293,15 +291,25 @@ export default function OrdenDetalle({ params }: { params: Promise<{ id: string 
                 <CardContent className="space-y-4">
                   <div className="grid grid-cols-2 gap-4">
                     <div>
+                      <p className="text-sm text-muted-foreground mb-1">Número de Orden</p>
+                      <p className="text-2xl font-bold text-[#ff9f03]">#{order.id}</p>
+                    </div>
+                    <div>
                       <p className="text-sm text-muted-foreground mb-1">Estado</p>
                       <Badge className={status.color}>{status.label}</Badge>
                     </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
                     <div>
                       <p className="text-sm text-muted-foreground mb-1">Total de artículos</p>
-                      <p className="font-medium">{itemCount}</p>
+                      <p className="font-medium text-lg">{itemCount}</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-muted-foreground mb-1">Total</p>
+                      <p className="font-bold text-lg">RD$ {subtotal.toFixed(2)}</p>
                     </div>
                   </div>
-                  <div>
+                  <div className="pt-2 border-t">
                     <p className="text-sm text-muted-foreground mb-1">Fecha de creación</p>
                     <p className="font-medium">{orderDate}</p>
                   </div>
@@ -311,11 +319,24 @@ export default function OrdenDetalle({ params }: { params: Promise<{ id: string 
 
             <div>
               <Card className="bg-secondary/30 border-secondary">
-                <CardContent className="pt-6">
-                  <p className="text-xs text-muted-foreground mb-2">ID de Orden</p>
-                  <code className="text-sm font-mono text-foreground break-all">
-                    {order.id}
-                  </code>
+                <CardHeader>
+                  <CardTitle className="text-base">Cliente</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <div>
+                    <p className="text-xs text-muted-foreground mb-1">Email</p>
+                    <p className="font-medium text-sm break-all">{user?.email || '-'}</p>
+                  </div>
+                  <div className="pt-3 border-t space-y-3">
+                    <div>
+                      <p className="text-xs text-muted-foreground mb-1">Teléfono</p>
+                      <p className="text-sm">No registrado</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground mb-1">Dirección</p>
+                      <p className="text-sm">Entrega en local</p>
+                    </div>
+                  </div>
                 </CardContent>
               </Card>
             </div>
