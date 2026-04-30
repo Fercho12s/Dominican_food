@@ -24,7 +24,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ordersAPI, ApiOrderWithProducts } from "@/lib/api";
+import { ordersAPI, productsAPI, ApiOrderWithProducts } from "@/lib/api";
 import { STATUS_LABELS } from "@/lib/constants";
 import { Loader2, AlertCircle, Info } from "lucide-react";
 import { toast } from "sonner";
@@ -122,8 +122,25 @@ export default function OrdenesPage() {
   const loadOrders = async () => {
     try {
       setLoading(true);
-      const data = await ordersAPI.getAll();
-      setOrders(data);
+      const [ordersData, productsData] = await Promise.all([
+        ordersAPI.getAll(),
+        productsAPI.getAll(),
+      ]);
+
+      const enrichedOrders = ordersData.map((order) => ({
+        ...order,
+        order_products: order.order_products.map((op) => {
+          const fullProduct = productsData.find((p) => p.id === op.product_id);
+          return {
+            ...op,
+            product: fullProduct
+              ? { name: fullProduct.name, price: fullProduct.price }
+              : op.product,
+          };
+        }),
+      }));
+
+      setOrders(enrichedOrders);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error al cargar órdenes");
     } finally {
