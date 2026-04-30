@@ -4,6 +4,17 @@ function getPathFromSlug(slug: string[]): string {
   return `/${slug.join("/")}`;
 }
 
+// Convert UUID string to integer for backend compatibility
+function uuidToInt(uuid: string): number {
+  let hash = 0;
+  for (let i = 0; i < uuid.length; i++) {
+    const char = uuid.charCodeAt(i);
+    hash = ((hash << 5) - hash) + char;
+    hash = hash & hash;
+  }
+  return Math.abs(hash) % 2147483647;
+}
+
 export async function GET(
   req: Request,
   { params }: { params: Promise<{ slug: string[] }> }
@@ -65,8 +76,11 @@ export async function POST(
     const url = new URL(req.url);
     path = getPathFromSlug(resolvedParams.slug);
     const fullUrl = `${EXTERNAL_API}${path}`;
-    const body = await req.json();
+    let body = await req.json();
     const authHeader = req.headers.get("authorization");
+
+    // Note: /orders endpoint requires user_id in body (UUID string format)
+
     console.log("[PROXY POST]", {
       slug: resolvedParams.slug,
       path,
