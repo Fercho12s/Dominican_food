@@ -3,6 +3,7 @@
 import { useState, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { IoFastFoodOutline } from "react-icons/io5";
 import SearchBar from "./_components/SearchBar";
 import CategoryScroll from "./_components/CategoryScroll";
 import DishCard from "./_components/DishCard";
@@ -116,8 +117,8 @@ const MenuPage = () => {
               <div className="absolute inset-0 bg-gradient-to-r from-foreground/70 to-transparent" />
               <div className="absolute inset-0 flex items-center justify-between px-6">
                 <div className="flex items-center gap-4">
-                  <div className="w-14 h-14 rounded-full bg-primary flex items-center justify-center text-2xl">
-                    🍽️
+                  <div className="w-14 h-14 rounded-full bg-primary flex items-center justify-center">
+                    <IoFastFoodOutline className="w-7 h-7 text-primary-foreground" />
                   </div>
                   <div>
                     <h2 className="text-xl font-bold text-card">Dominican Food</h2>
