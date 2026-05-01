@@ -1,0 +1,347 @@
+"use client";
+
+import { useState } from "react";
+import { ArrowLeft, Store, Truck, Plus, Minus, Trash2, Wifi } from "lucide-react";
+import type { CartItem } from "@/types/menu";
+
+/* ─── Vista previa de tarjeta ─── */
+const CreditCardPreview = ({
+  cardNumber,
+  expiryDate,
+  cardHolder,
+}: {
+  cardNumber: string;
+  expiryDate: string;
+  cardHolder: string;
+}) => {
+  const formatCardDisplay = (num: string) => {
+    const clean = num.replace(/\D/g, "").padEnd(16, "0");
+    return `${clean.slice(0, 4)}   ${clean.slice(4, 8)}   ${clean.slice(8, 12)}   ${clean.slice(12, 16)}`;
+  };
+
+  return (
+    <div className="w-full aspect-[1.6/1] bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl p-5 flex flex-col justify-between text-white shadow-xl mb-6 max-w-sm">
+      <div className="flex justify-between items-start">
+        <div className="w-10 h-7 bg-amber-400 rounded-md" />
+        <div className="text-right">
+          <Wifi className="w-5 h-5 rotate-90 opacity-60" />
+          <p className="text-[10px] font-medium opacity-80 mt-1">BANK NAME</p>
+        </div>
+      </div>
+      <p className="text-sm font-mono tracking-[0.15em]">{formatCardDisplay(cardNumber)}</p>
+      <div className="flex justify-between items-end text-[10px] opacity-80">
+        <div>
+          <p className="uppercase">Valid thru</p>
+          <p className="text-xs font-medium">{expiryDate || "12/34"}</p>
+        </div>
+        <p className="uppercase text-xs">{cardHolder || "CARDHOLDER NAME"}</p>
+      </div>
+    </div>
+  );
+};
+
+/* ─── Checkout principal ─── */
+interface CheckoutViewProps {
+  cartItems: CartItem[];
+  onBack: () => void;
+  onUpdateQuantity: (dishId: number, delta: number) => void;
+  onRemoveItem: (dishId: number) => void;
+}
+
+const CheckoutView = ({
+  cartItems,
+  onBack,
+  onUpdateQuantity,
+  onRemoveItem,
+}: CheckoutViewProps) => {
+  const [deliveryMethod, setDeliveryMethod] = useState<"store" | "delivery">("delivery");
+  const [discountCode, setDiscountCode] = useState("");
+  const [formData, setFormData] = useState({
+    firstName: "",
+    lastName: "",
+    phone: "",
+    email: "",
+    city: "",
+    address: "",
+    postalCode: "",
+    cardNumber: "",
+    expiryDate: "",
+    ccv: "",
+  });
+
+  const handleChange = (field: string, value: string) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const subtotal = cartItems.reduce(
+    (sum, item) => sum + item.dish.price * item.quantity,
+    0
+  );
+  const discount = 10;
+  const total = subtotal - subtotal * (discount / 100);
+
+  const inputClass =
+    "w-full mt-1 px-4 py-3 rounded-xl border border-border bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30";
+  const labelClass = "text-xs text-muted-foreground uppercase tracking-wider";
+
+  return (
+    <div className="min-h-screen bg-muted">
+      <div className="max-w-7xl mx-auto px-6 pt-10 pb-6">
+        <div className="flex gap-6">
+
+          {/* ── Formulario de checkout ── */}
+          <div className="flex-1 bg-card rounded-3xl p-8 shadow-sm">
+            <button
+              onClick={onBack}
+              className="flex items-center gap-2 text-muted-foreground hover:text-foreground mb-6 transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span className="text-sm">Volver al menú</span>
+            </button>
+
+            <h1 className="text-3xl font-bold text-foreground mb-8">Checkout</h1>
+
+            {/* Tarjeta preview */}
+            <CreditCardPreview
+              cardNumber={formData.cardNumber}
+              expiryDate={formData.expiryDate}
+              cardHolder={`${formData.firstName} ${formData.lastName}`.trim()}
+            />
+
+            {/* Datos de tarjeta */}
+            <section className="mb-8">
+              <h2 className="text-sm font-semibold text-foreground mb-4">Datos de tarjeta</h2>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className={labelClass}>Número de tarjeta</label>
+                  <input
+                    type="text"
+                    value={formData.cardNumber}
+                    onChange={(e) => handleChange("cardNumber", e.target.value)}
+                    placeholder="2392833248080"
+                    className={inputClass}
+                  />
+                </div>
+                <div>
+                  <label className={labelClass}>CCV</label>
+                  <input
+                    type="text"
+                    value={formData.ccv}
+                    onChange={(e) => handleChange("ccv", e.target.value)}
+                    placeholder="123"
+                    className={inputClass}
+                  />
+                </div>
+                <div>
+                  <label className={labelClass}>Expiry date</label>
+                  <input
+                    type="text"
+                    value={formData.expiryDate}
+                    onChange={(e) => handleChange("expiryDate", e.target.value)}
+                    placeholder="12/26"
+                    className={inputClass}
+                  />
+                </div>
+              </div>
+            </section>
+
+            {/* Datos de contacto */}
+            <section className="mb-8">
+              <h2 className="text-sm font-semibold text-foreground mb-4">Datos de contacto</h2>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className={labelClass}>Nombre completo</label>
+                  <input
+                    type="text"
+                    value={formData.firstName}
+                    onChange={(e) => handleChange("firstName", e.target.value)}
+                    placeholder="Fernando Holguin"
+                    className={inputClass}
+                  />
+                </div>
+                <div>
+                  <label className={labelClass}>Teléfono</label>
+                  <input
+                    type="tel"
+                    value={formData.phone}
+                    onChange={(e) => handleChange("phone", e.target.value)}
+                    placeholder="809-123-4321"
+                    className={inputClass}
+                  />
+                </div>
+                <div>
+                  <label className={labelClass}>E-mail</label>
+                  <input
+                    type="email"
+                    value={formData.email}
+                    onChange={(e) => handleChange("email", e.target.value)}
+                    placeholder="correo@ejemplo.com"
+                    className={inputClass}
+                  />
+                </div>
+                <div>
+                  <label className={labelClass}>Método de entrega</label>
+                  <div className="flex gap-2 mt-1">
+                    <button
+                      onClick={() => setDeliveryMethod("store")}
+                      className={`flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl border text-sm font-medium transition-colors ${
+                        deliveryMethod === "store"
+                          ? "border-primary bg-primary/10 text-primary"
+                          : "border-border text-muted-foreground hover:border-primary/50"
+                      }`}
+                    >
+                      <Store className="w-4 h-4" />
+                      Recoger
+                    </button>
+                    <button
+                      onClick={() => setDeliveryMethod("delivery")}
+                      className={`flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl border text-sm font-medium transition-colors ${
+                        deliveryMethod === "delivery"
+                          ? "border-primary bg-primary/10 text-primary"
+                          : "border-border text-muted-foreground hover:border-primary/50"
+                      }`}
+                    >
+                      <Truck className="w-4 h-4" />
+                      Delivery
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* Dirección de entrega */}
+            {deliveryMethod === "delivery" && (
+              <section>
+                <h2 className="text-sm font-semibold text-foreground mb-4">Datos de entrega</h2>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className={labelClass}>Ciudad</label>
+                    <input
+                      type="text"
+                      value={formData.city}
+                      onChange={(e) => handleChange("city", e.target.value)}
+                      placeholder="Santo Domingo"
+                      className={inputClass}
+                    />
+                  </div>
+                  <div>
+                    <label className={labelClass}>Dirección</label>
+                    <input
+                      type="text"
+                      value={formData.address}
+                      onChange={(e) => handleChange("address", e.target.value)}
+                      placeholder="Manoguayabo, San Miguel"
+                      className={inputClass}
+                    />
+                  </div>
+                  <div>
+                    <label className={labelClass}>Código postal</label>
+                    <input
+                      type="text"
+                      value={formData.postalCode}
+                      onChange={(e) => handleChange("postalCode", e.target.value)}
+                      placeholder="10103"
+                      className={inputClass}
+                    />
+                  </div>
+                </div>
+              </section>
+            )}
+          </div>
+
+          {/* ── Resumen del carrito ── */}
+          <div className="w-80 bg-card rounded-3xl shadow-sm p-6 flex flex-col h-fit sticky top-10">
+            <h3 className="text-lg font-bold text-foreground mb-5">Mi carrito</h3>
+
+            <div className="flex flex-col gap-3 mb-5 max-h-[340px] overflow-y-auto scrollbar-hide">
+              {cartItems.map((item) => (
+                <div
+                  key={item.dish.id}
+                  className="flex items-center gap-3 bg-secondary/60 rounded-xl px-4 py-3 border border-border/50"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={item.dish.image}
+                    alt={item.dish.name}
+                    className="w-11 h-11 rounded-full object-cover border-2 border-muted"
+                    loading="lazy"
+                    width={44}
+                    height={44}
+                  />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs text-foreground font-medium truncate">{item.dish.name}</p>
+                    <div className="flex items-center gap-2 mt-1">
+                      <button
+                        onClick={() =>
+                          item.quantity === 1
+                            ? onRemoveItem(item.dish.id)
+                            : onUpdateQuantity(item.dish.id, -1)
+                        }
+                        className="w-6 h-6 rounded-full bg-muted flex items-center justify-center hover:bg-destructive hover:text-destructive-foreground transition-colors"
+                      >
+                        {item.quantity === 1 ? (
+                          <Trash2 className="w-3 h-3" />
+                        ) : (
+                          <Minus className="w-3 h-3" />
+                        )}
+                      </button>
+                      <span className="text-sm font-bold text-foreground w-5 text-center">
+                        {item.quantity}
+                      </span>
+                      <button
+                        onClick={() => onUpdateQuantity(item.dish.id, 1)}
+                        className="w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center hover:bg-primary/80 transition-colors"
+                      >
+                        <Plus className="w-3 h-3" />
+                      </button>
+                    </div>
+                  </div>
+                  <span className="text-sm font-semibold text-foreground whitespace-nowrap">
+                    {(item.dish.price * item.quantity * 150).toFixed(2)}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            <div className="border-t border-border pt-4 space-y-2 mb-4 bg-secondary/40 rounded-xl p-4">
+              <div className="flex justify-between text-sm">
+                <span className="text-muted-foreground">Sub total</span>
+                <span className="text-foreground font-semibold">RD$ {(subtotal * 150).toFixed(2)}</span>
+              </div>
+              <div className="flex justify-between text-sm items-center">
+                <span className="text-muted-foreground">Código</span>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={discountCode}
+                    onChange={(e) => setDiscountCode(e.target.value)}
+                    placeholder="Código"
+                    className="w-20 px-2 py-1 text-xs rounded-lg border border-border bg-background text-foreground focus:outline-none focus:ring-1 focus:ring-primary/30"
+                  />
+                  <button className="px-3 py-1 text-xs rounded-lg bg-primary text-primary-foreground font-medium hover:bg-primary/90">
+                    Reclamar
+                  </button>
+                </div>
+              </div>
+              <div className="flex justify-between text-sm">
+                <span className="text-muted-foreground">Descuento</span>
+                <span className="text-primary font-semibold">- {discount}%</span>
+              </div>
+              <div className="flex justify-between text-sm font-bold border-t border-border/50 pt-2 mt-1">
+                <span className="text-foreground">Total</span>
+                <span className="text-success text-base">RD$ {(total * 150).toFixed(2)}</span>
+              </div>
+            </div>
+
+            <button className="w-full py-3 rounded-full bg-green-600 text-white font-semibold text-base hover:bg-green-700 transition-colors cursor-pointer">
+              Pagar
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default CheckoutView;
