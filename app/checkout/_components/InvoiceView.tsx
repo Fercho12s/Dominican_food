@@ -13,9 +13,9 @@ export default function InvoiceView({ invoice, onClose }: InvoiceViewProps) {
     window.print();
   };
 
-  const rdTotal = invoice.total * 150;
-  const rdSubtotal = invoice.subtotal * 150;
-  const rdDiscount = invoice.discountAmount * 150;
+  const rdTotal = invoice.total;
+  const rdSubtotal = invoice.subtotal;
+  const rdDiscount = invoice.discountAmount;
 
   return (
     <div className="print:bg-white print:p-0 bg-muted min-h-screen">
@@ -104,7 +104,7 @@ export default function InvoiceView({ invoice, onClose }: InvoiceViewProps) {
               </thead>
               <tbody>
                 {invoice.items.map((item, idx) => {
-                  const rdPrice = item.price * 150;
+                  const rdPrice = item.price;
                   const rdSubtotal = rdPrice * item.quantity;
                   return (
                     <tr key={idx} className="border-b border-gray-100">

@@ -150,7 +150,7 @@ const DishModal = ({ dish, isOpen, onClose, allIngredients, onAdd }: DishModalPr
                 <div className="text-right">
                   <div className="flex items-baseline gap-1.5 justify-end">
                     <span className="text-xl font-bold text-primary">
-                      RD$ {(currentPrice * 150).toFixed(2)}
+                      RD$ {(currentPrice ).toFixed(2)}
                     </span>
                     {priceDelta !== 0 && (
                       <span
@@ -159,13 +159,13 @@ const DishModal = ({ dish, isOpen, onClose, allIngredients, onAdd }: DishModalPr
                         }`}
                       >
                         {priceDelta < 0 ? "▼" : "▲"}{" "}
-                        RD$ {Math.abs(priceDelta * 150).toFixed(2)}
+                        RD$ {Math.abs(priceDelta ).toFixed(2)}
                       </span>
                     )}
                   </div>
                   {priceDelta !== 0 && (
                     <p className="text-[10px] text-muted-foreground line-through text-right">
-                      RD$ {(dish.price * 150).toFixed(2)}
+                      RD$ {(dish.price ).toFixed(2)}
                     </p>
                   )}
                 </div>
@@ -219,7 +219,7 @@ const DishModal = ({ dish, isOpen, onClose, allIngredients, onAdd }: DishModalPr
                   </div>
                   {removedIds.size > 0 && (
                     <p className="text-[10px] text-green-600 mt-2">
-                      Ahorro: RD$ {(removedIds.size * perIngredient * 150).toFixed(2)} — Sin:{" "}
+                      Ahorro: RD$ {(removedIds.size * perIngredient ).toFixed(2)} — Sin:{" "}
                       {baseIngredients
                         .filter((i) => removedIds.has(i.id))
                         .map((i) => i.name)
@@ -238,7 +238,7 @@ const DishModal = ({ dish, isOpen, onClose, allIngredients, onAdd }: DishModalPr
                       Añadir ingredientes
                     </h3>
                     <span className="text-[10px] text-muted-foreground ml-auto">
-                      +RD$ {(perIngredient * 150).toFixed(2)} c/u
+                      +RD$ {(perIngredient ).toFixed(2)} c/u
                     </span>
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -266,7 +266,7 @@ const DishModal = ({ dish, isOpen, onClose, allIngredients, onAdd }: DishModalPr
                   </div>
                   {addedIds.size > 0 && (
                     <p className="text-[10px] text-orange-500 mt-2">
-                      Extra: +RD$ {(addedIds.size * perIngredient * 150).toFixed(2)} —{" "}
+                      Extra: +RD$ {(addedIds.size * perIngredient ).toFixed(2)} —{" "}
                       {allIngredients
                         .filter((i) => addedIds.has(i.id))
                         .map((i) => i.name)
@@ -296,7 +296,7 @@ const DishModal = ({ dish, isOpen, onClose, allIngredients, onAdd }: DishModalPr
                 <Plus size={16} />
                 {removedIds.size === 0 && addedIds.size === 0
                   ? "Agregar al carrito"
-                  : `Agregar — RD$ ${(currentPrice * 150).toFixed(2)}`}
+                  : `Agregar — RD$ ${(currentPrice ).toFixed(2)}`}
               </button>
             </div>
           </motion.div>

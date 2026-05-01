@@ -4,6 +4,7 @@ import { useState, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { IoFastFoodOutline } from "react-icons/io5";
+import { useAuth } from "@/context/AuthContext";
 import SearchBar from "./_components/SearchBar";
 import CategoryScroll from "./_components/CategoryScroll";
 import DishCard from "./_components/DishCard";
@@ -22,6 +23,7 @@ const VIDEO_SRC =
 
 const MenuPage = () => {
   const router = useRouter();
+  const { user } = useAuth();
   const { cartItems, addToCart, updateQuantity, removeItem, setCartOpen, cartOpen } =
     useCart();
 
@@ -97,6 +99,18 @@ const MenuPage = () => {
     setCartOpen(false);
     router.push("/checkout");
   }, [setCartOpen, router]);
+
+  const handleAddToCart = useCallback(
+    (dish: Dish, removedIngredients?: Ingredient[], addedIngredients?: Ingredient[]) => {
+      if (!user) {
+        toast.error("Debes iniciar sesión para agregar productos al carrito");
+        router.push("/login");
+        return;
+      }
+      addToCart(dish, removedIngredients, addedIngredients);
+    },
+    [addToCart, router, user]
+  );
 
   return (
     <>
@@ -184,7 +198,7 @@ const MenuPage = () => {
                       key={dish.id}
                       dish={dish}
                       isActive={false}
-                      onAdd={addToCart}
+                      onAdd={handleAddToCart}
                       onClick={openModal}
                       index={index}
                     />
@@ -215,7 +229,7 @@ const MenuPage = () => {
         isOpen={isModalOpen}
         onClose={closeModal}
         allIngredients={allIngredients}
-        onAdd={(dish, removed, added) => addToCart(dish, removed, added)}
+        onAdd={(dish, removed, added) => handleAddToCart(dish, removed, added)}
       />
     </>
   );

@@ -151,6 +151,28 @@ export default function MisOrdenes() {
                     }).format(new Date(order.created_at))
                   : "Fecha desconocida";
 
+                // Agrupar productos por product_id
+                const groupedProducts = order.order_products.reduce(
+                  (acc, product) => {
+                    const existing = acc.find((p) => p.product_id === product.product_id);
+                    if (existing) {
+                      existing.quantity = (existing.quantity ?? 0) + (product.quantity ?? 1);
+                    } else {
+                      acc.push({ ...product });
+                    }
+                    return acc;
+                  },
+                  [] as typeof order.order_products
+                );
+
+                const productSummary = groupedProducts
+                  .map((p) => {
+                    const name = p.product?.name || `Producto #${p.product_id}`;
+                    const qty = p.quantity ?? 1;
+                    return qty > 1 ? `${name} x${qty}` : name;
+                  })
+                  .join(", ");
+
                 return (
                   <Link key={order.id} href={`/mis-ordenes/${order.id}`}>
                     <Card className="hover:shadow-lg transition-all duration-200 cursor-pointer border-border/60 hover:border-[#ff9f03]/30">
@@ -162,6 +184,9 @@ export default function MisOrdenes() {
                                 Orden #{order.id}
                               </h3>
                               <Badge className={`${status.color} text-xs`}>{status.label}</Badge>
+                            </div>
+                            <div className="text-xs text-muted-foreground line-clamp-2">
+                              {productSummary}
                             </div>
                             <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 text-xs text-muted-foreground">
                               <span className="flex items-center gap-1.5">

@@ -134,18 +134,24 @@ export default function MenuPage() {
     }
 
     try {
+      // Crear payload CON INGREDIENTES
+      const dataToSave: CreateProductPayload = {
+        ...formData,
+        ingredients: selectedIngredients,
+      };
+
       if (editingId) {
-        await productsAPI.update(editingId, formData);
+        await productsAPI.update(editingId, dataToSave);
         setProducts((prev) =>
           prev.map((p) =>
             p.id === editingId
-              ? { ...p, ...formData, id: p.id }
+              ? { ...p, ...dataToSave, id: p.id }
               : p
           )
         );
         toast.success("✅ Producto actualizado correctamente");
       } else {
-        const newProduct = await productsAPI.create(formData);
+        const newProduct = await productsAPI.create(dataToSave);
         setProducts((prev) => [...prev, newProduct]);
         toast.success("✅ Producto creado correctamente");
       }
@@ -225,7 +231,7 @@ export default function MenuPage() {
     }
   };
 
-  const openEdit = (product: ApiProduct) => {
+  const openEdit = (product: ApiProductWithIngredients) => {
     setFormData({
       name: product.name,
       price: product.price,
@@ -234,6 +240,14 @@ export default function MenuPage() {
       image_url: product.image_url || "",
       description: product.description || "",
     });
+
+    // Cargar ingredientes del producto
+    if (product.ingredients && product.ingredients.length > 0) {
+      setSelectedIngredients(product.ingredients.map((ing) => ing.id || 0));
+    } else {
+      setSelectedIngredients([]);
+    }
+
     setEditingId(product.id || null);
     setDialogOpen(true);
   };
@@ -294,7 +308,7 @@ export default function MenuPage() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <Label className="text-sm font-medium">
-                    Precio (USD) <span className="text-destructive">*</span>
+                    Precio (DOP) <span className="text-destructive">*</span>
                   </Label>
                   <Input
                     type="number"
@@ -574,7 +588,7 @@ export default function MenuPage() {
               <CardContent className="space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-2xl font-bold text-[#ff9f03]">
-                    RD$ {(product.price * 150).toFixed(2)}
+                    RD$ {product.price.toFixed(2)}
                   </span>
                   <span className="text-sm text-muted-foreground">
                     Stock: {product.stock}

@@ -32,14 +32,27 @@ export default function OrdenDetalle({ params }: { params: Promise<{ id: string 
         try {
           setLoading(true);
           setError(null);
-          const [ordersData, productsData] = await Promise.all([
-            ordersAPI.getAll(),
-            productsAPI.getAll(),
-          ]);
 
-          const foundOrder = ordersData.find((o) => o.id === parseInt(id));
+          let ordersData = [];
+          let productsData = [];
+
+          try {
+            ordersData = await ordersAPI.getAll();
+          } catch (e) {
+            console.error("Error loading orders:", e);
+            ordersData = [];
+          }
+
+          try {
+            productsData = await productsAPI.getAll();
+          } catch (e) {
+            console.error("Error loading products:", e);
+            productsData = [];
+          }
 
           if (!controller.signal.aborted) {
+            const foundOrder = ordersData.find((o) => o.id === parseInt(id));
+
             if (!foundOrder) {
               setError("Orden no encontrada");
               return;
@@ -49,16 +62,25 @@ export default function OrdenDetalle({ params }: { params: Promise<{ id: string 
               return;
             }
 
-            // Enriquecer productos con datos completos
+            // Log para ver todos los campos del order_product
+            if (foundOrder.order_products && foundOrder.order_products.length > 0) {
+              console.log("[ORDER_PRODUCT_FULL]", JSON.stringify(foundOrder.order_products[0], null, 2));
+            }
+
+            // Los productos ya vienen incluidos en order_products.products
             const enrichedOrder = {
               ...foundOrder,
               order_products: foundOrder.order_products.map((op) => {
-                const fullProduct = productsData.find((p) => p.id === op.product_id);
+                // El producto ya está en op.products
+                const productInfo = {
+                  name: op.products?.name || "Producto desconocido",
+                  price: op.products?.price !== undefined ? op.products.price : 0,
+                };
+
                 return {
                   ...op,
-                  product: fullProduct
-                    ? { name: fullProduct.name, price: fullProduct.price }
-                    : op.product,
+                  product: productInfo,
+                  product_id: op.products?.id, // Agregar product_id para compatibilidad
                 };
               }),
             };
@@ -67,6 +89,7 @@ export default function OrdenDetalle({ params }: { params: Promise<{ id: string 
           }
         } catch (err) {
           if (!controller.signal.aborted) {
+            console.error("[ERROR] Unexpected error:", err);
             setError(err instanceof Error ? err.message : "Error al cargar la orden");
           }
         } finally {
@@ -154,6 +177,20 @@ export default function OrdenDetalle({ params }: { params: Promise<{ id: string 
     window.print();
   };
 
+  // Agrupar productos por ID y sumar cantidades
+  const groupedProducts = order.order_products.reduce(
+    (acc, product) => {
+      const existing = acc.find((p) => p.product_id === product.product_id);
+      if (existing) {
+        existing.quantity = (existing.quantity ?? 0) + (product.quantity ?? 1);
+      } else {
+        acc.push({ ...product, quantity: product.quantity ?? 1 });
+      }
+      return acc;
+    },
+    [] as typeof order.order_products
+  );
+
   return (
     <div className="min-h-screen bg-background">
       <div className="mx-auto max-w-7xl px-6 sm:px-8 lg:px-10 py-12 sm:py-16">
@@ -240,12 +277,12 @@ export default function OrdenDetalle({ params }: { params: Promise<{ id: string 
                   </tr>
                 </thead>
                 <tbody>
-                  {order.order_products.map((product, idx) => {
+                  {groupedProducts.map((product, idx) => {
                     const lineTotal = (product.product?.price || 0) * (product.quantity ?? 1);
                     const productName = product.product?.name ||
                       (product.product_id ? `Producto #${product.product_id}` : `Artículo #${idx + 1}`);
                     return (
-                      <tr key={idx} className="border-b border-gray-100">
+                      <tr key={`${product.product_id}-${idx}`} className="border-b border-gray-100">
                         <td className="py-4 text-gray-900">
                           <p className="font-medium">{productName}</p>
                         </td>

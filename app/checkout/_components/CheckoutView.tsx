@@ -164,8 +164,8 @@ const CheckoutView = ({
     (sum, item) => sum + (item.dish.price - getEffectivePrice(item)) * item.quantity,
     0
   );
-  const discount = 10;
-  const total = subtotal - subtotal * (discount / 100);
+  const discount = 0;
+  const total = subtotal;
 
   const validatePaymentFields = (): FormErrors => {
     const errors: FormErrors = {};
@@ -640,11 +640,11 @@ const CheckoutView = ({
                     </div>
                     <div className="text-right flex-shrink-0">
                       <span className="text-sm font-semibold text-foreground whitespace-nowrap">
-                        RD$ {(getEffectivePrice(item) * item.quantity * 150).toFixed(2)}
+                        RD$ {(getEffectivePrice(item) * item.quantity ).toFixed(2)}
                       </span>
                       {((item.removedIngredients?.length ?? 0) > 0 || (item.addedIngredients?.length ?? 0) > 0) && (
                         <p className="text-[10px] text-muted-foreground line-through">
-                          RD$ {(item.dish.price * item.quantity * 150).toFixed(2)}
+                          RD$ {(item.dish.price * item.quantity ).toFixed(2)}
                         </p>
                       )}
                     </div>
@@ -657,7 +657,7 @@ const CheckoutView = ({
               <div className="flex justify-between text-sm">
                 <span className="text-muted-foreground">Sub total</span>
                 <span className="text-foreground font-semibold">
-                  RD$ {(subtotal * 150).toFixed(2)}
+                  RD$ {(subtotal ).toFixed(2)}
                 </span>
               </div>
               {ingredientDelta !== 0 && (
@@ -667,33 +667,14 @@ const CheckoutView = ({
                   </span>
                   <span className={ingredientDelta > 0 ? "text-green-600 font-semibold" : "text-orange-500 font-semibold"}>
                     {ingredientDelta > 0 ? "- " : "+ "}
-                    RD$ {Math.abs(ingredientDelta * 150).toFixed(2)}
+                    RD$ {Math.abs(ingredientDelta ).toFixed(2)}
                   </span>
                 </div>
               )}
-              <div className="flex justify-between text-sm items-center">
-                <span className="text-muted-foreground">Código</span>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="text"
-                    value={discountCode}
-                    onChange={(e) => setDiscountCode(e.target.value)}
-                    placeholder="Código"
-                    className="w-20 px-2 py-1 text-xs rounded-lg border border-border bg-background text-foreground focus:outline-none focus:ring-1 focus:ring-primary/30"
-                  />
-                  <button className="px-3 py-1 text-xs rounded-lg bg-primary text-primary-foreground font-medium hover:bg-primary/90">
-                    Reclamar
-                  </button>
-                </div>
-              </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">Descuento</span>
-                <span className="text-primary font-semibold">- {discount}%</span>
-              </div>
               <div className="flex justify-between text-sm font-bold border-t border-border/50 pt-2 mt-1">
                 <span className="text-foreground">Total</span>
                 <span className="text-success text-base">
-                  RD$ {(total * 150).toFixed(2)}
+                  RD$ {(total ).toFixed(2)}
                 </span>
               </div>
             </div>
@@ -736,7 +717,7 @@ const CheckoutView = ({
                 Método: {deliveryMethod === "delivery" ? "Delivery" : "Recoger en tienda"}
               </span>
               <span className="block font-semibold text-foreground mt-1">
-                Total: RD$ {(total * 150).toFixed(2)}
+                Total: RD$ {(total ).toFixed(2)}
               </span>
             </AlertDialogDescription>
           </AlertDialogHeader>

@@ -94,7 +94,7 @@ const CartContent = ({
                   </div>
                 </div>
                 <span className="text-xs font-semibold text-foreground whitespace-nowrap flex-shrink-0">
-                  RD$ {(item.dish.price * item.quantity * 150).toFixed(2)}
+                  RD$ {(item.dish.price * item.quantity ).toFixed(2)}
                 </span>
               </div>
             ))}
@@ -104,7 +104,7 @@ const CartContent = ({
           <div className="border-t border-border pt-3 space-y-2 mb-4 bg-secondary/40 rounded-xl p-3">
             <div className="flex justify-between text-xs">
               <span className="text-muted-foreground">Sub total</span>
-              <span className="text-foreground font-semibold">RD$ {(subtotal * 150).toFixed(2)}</span>
+              <span className="text-foreground font-semibold">RD$ {(subtotal ).toFixed(2)}</span>
             </div>
             <div className="flex justify-between text-xs">
               <span className="text-muted-foreground">Descuento</span>
@@ -112,7 +112,7 @@ const CartContent = ({
             </div>
             <div className="flex justify-between text-xs font-bold border-t border-border/50 pt-2 mt-1">
               <span className="text-foreground">Total</span>
-              <span className="text-success text-sm">RD$ {(total * 150).toFixed(2)}</span>
+              <span className="text-success text-sm">RD$ {(total ).toFixed(2)}</span>
             </div>
           </div>
 
