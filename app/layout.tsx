@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import { Toaster } from "sonner";
+import { AuthProvider } from "@/context/AuthContext";
 import { CartProvider } from "@/context/CartContext";
-import "./globals.css";
+import { UserProfileProvider } from "@/context/UserProfileContext";
 import Header from "@/components/header/Header";
+import "./globals.css";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -22,8 +25,15 @@ export default function RootLayout({
   return (
     <html lang="es">
       <body className={`${inter.className} ${inter.variable} antialiased`}>
-        <Header />  
-        <CartProvider>{children}</CartProvider>
+        <AuthProvider>
+          <UserProfileProvider>
+            <CartProvider>
+              <Header />
+              <main className="pt-20">{children}</main>
+              <Toaster position="top-right" richColors />
+            </CartProvider>
+          </UserProfileProvider>
+        </AuthProvider>
       </body>
     </html>
   );

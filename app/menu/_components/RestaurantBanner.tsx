@@ -1,3 +1,5 @@
+import { IoFastFoodOutline } from "react-icons/io5";
+
 const RestaurantBanner = () => {
   // start=10s, end=6360s (1h46m), loop con playlist del mismo video
   const videoSrc =
@@ -21,7 +23,7 @@ const RestaurantBanner = () => {
       <div className="absolute inset-0 flex items-center justify-between px-6">
         <div className="flex items-center gap-4">
           <div className="w-14 h-14 rounded-full bg-primary flex items-center justify-center text-2xl">
-            🍽️
+            <IoFastFoodOutline className="w-8 h-8 text-white" />
           </div>
           <div>
             <h2 className="text-xl font-bold text-card">Dominican Food</h2>

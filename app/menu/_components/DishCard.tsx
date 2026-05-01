@@ -1,35 +1,29 @@
 "use client";
 
 import { Plus } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, memo } from "react";
+import { useVisibleOnScroll } from "@/hooks/useVisibleOnScroll";
 import type { Dish } from "@/types/menu";
 
 interface DishCardProps {
   dish: Dish;
   isActive?: boolean;
   onAdd: (dish: Dish) => void;
+  onClick: (dish: Dish) => void;
   index?: number;
 }
 
-const DishCard = ({ dish, isActive = false, onAdd, index = 0 }: DishCardProps) => {
-  const [visible, setVisible] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
+const DishCard = memo(({ dish, isActive = false, onAdd, onClick, index = 0 }: DishCardProps) => {
+  const { ref: containerRef, visible } = useVisibleOnScroll();
 
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.12 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+  const handleAdd = useCallback((e: React.MouseEvent) => {
+    e.stopPropagation();
+    onAdd(dish);
+  }, [onAdd, dish]);
+
+  const handleClick = useCallback(() => {
+    onClick(dish);
+  }, [onClick, dish]);
 
   return (
     <div
@@ -41,6 +35,7 @@ const DishCard = ({ dish, isActive = false, onAdd, index = 0 }: DishCardProps) =
         transitionDelay: `${index * 0.08}s`,
       }}
       className="flex flex-col items-center cursor-pointer group"
+      onClick={handleClick}
     >
       {/* Imagen en el flujo — sobresale hacia abajo sobre la tarjeta */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -65,22 +60,27 @@ const DishCard = ({ dish, isActive = false, onAdd, index = 0 }: DishCardProps) =
           {dish.name}
         </h3>
 
-        <p className={`text-sm mb-5 text-center transition-colors ${
+        <p className={`text-xs mb-5 text-center transition-colors line-clamp-2 leading-relaxed ${
           isActive
             ? "text-primary-foreground/80"
             : "text-muted-foreground group-hover:text-primary-foreground/80"
         }`}>
-          {dish.calories} cal · {dish.servings} pers.
+          {dish.description || "Plato del día"}
         </p>
 
         <div className="flex items-center justify-between">
-          <span className="text-2xl font-bold">${dish.price.toFixed(2)}</span>
+          <span className="text-2xl font-bold">RD$ {dish.price.toFixed(2)}</span>
           <button
-            onClick={(e) => { e.stopPropagation(); onAdd(dish); }}
-            className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
-              isActive
-                ? "bg-primary-foreground text-primary"
-                : "bg-primary text-primary-foreground group-hover:bg-primary-foreground group-hover:text-primary"
+            onClick={handleAdd}
+            disabled={dish.stock === 0}
+            className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors ${
+              dish.stock === 0
+                ? "bg-muted cursor-not-allowed text-muted-foreground"
+                : `cursor-pointer ${
+                    isActive
+                      ? "bg-primary-foreground text-primary"
+                      : "bg-primary text-primary-foreground group-hover:bg-primary-foreground group-hover:text-primary"
+                  }`
             }`}
           >
             <Plus className="w-5 h-5" />
@@ -89,6 +89,8 @@ const DishCard = ({ dish, isActive = false, onAdd, index = 0 }: DishCardProps) =
       </div>
     </div>
   );
-};
+});
+
+DishCard.displayName = "DishCard";
 
 export default DishCard;

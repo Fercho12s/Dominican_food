@@ -124,4 +124,4 @@ const RegistroPage = () => {
   );
 };
 
-export default RegistroPage;
+export default RegistroPage;  

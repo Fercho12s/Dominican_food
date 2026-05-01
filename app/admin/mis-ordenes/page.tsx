@@ -1,0 +1,180 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useAuth } from "@/context/AuthContext";
+import { useRouter } from "next/navigation";
+import { ordersAPI, productsAPI, type ApiOrderWithProducts } from "@/lib/api";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { STATUS_LABELS } from "@/lib/constants";
+import { AlertCircle, Loader2, ShoppingBag, ChevronRight } from "lucide-react";
+import Link from "next/link";
+
+export default function MisOrdenes() {
+  const { user, isLoading } = useAuth();
+  const router = useRouter();
+  const [orders, setOrders] = useState<ApiOrderWithProducts[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isLoading && !user) {
+      router.replace("/login");
+      return;
+    }
+
+    if (!isLoading && user) {
+      const controller = new AbortController();
+      const loadOrders = async () => {
+        try {
+          setLoading(true);
+          setError(null);
+          const [ordersData, productsData] = await Promise.all([
+            ordersAPI.getAll(),
+            productsAPI.getAll(),
+          ]);
+
+          if (!controller.signal.aborted) {
+            const userOrders = ordersData.filter((o) => o.user_id === user.id);
+            const enrichedOrders = userOrders.map((order) => ({
+              ...order,
+              order_products: order.order_products.map((op) => {
+                const fullProduct = productsData.find((p) => p.id === op.product_id);
+                return {
+                  ...op,
+                  product: fullProduct
+                    ? { name: fullProduct.name, price: fullProduct.price }
+                    : op.product,
+                };
+              }),
+            }));
+
+            setOrders(enrichedOrders.sort((a, b) => {
+              if (!a.created_at) return 1;
+              if (!b.created_at) return -1;
+              return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+            }));
+          }
+        } catch (err) {
+          if (!controller.signal.aborted) {
+            setError(err instanceof Error ? err.message : "Error al cargar órdenes");
+          }
+        } finally {
+          if (!controller.signal.aborted) {
+            setLoading(false);
+          }
+        }
+      };
+
+      loadOrders();
+      return () => controller.abort();
+    }
+  }, [user, isLoading, router]);
+
+  if (isLoading || loading) {
+    return (
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Tus Órdenes</h1>
+          <p className="text-muted-foreground mt-2">Historial de tus pedidos</p>
+        </div>
+        <div className="flex items-center justify-center min-h-[400px]">
+          <div className="flex flex-col items-center gap-3">
+            <Loader2 className="animate-spin text-[#ff9f03]" size={32} />
+            <p className="text-muted-foreground">Cargando órdenes...</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return null;
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Tus Órdenes</h1>
+          <p className="text-muted-foreground mt-2">
+            Historial completo de {orders.length} {orders.length === 1 ? "orden" : "órdenes"}
+          </p>
+        </div>
+      </div>
+
+      {error && (
+        <div className="rounded-lg border border-destructive/20 bg-destructive/10 p-4 flex gap-3">
+          <AlertCircle className="text-destructive shrink-0" size={20} />
+          <div className="text-sm text-destructive">{error}</div>
+        </div>
+      )}
+
+      {orders.length === 0 ? (
+        <Card>
+          <CardContent className="flex flex-col items-center justify-center py-12">
+            <ShoppingBag className="w-12 h-12 text-muted-foreground/40 mb-4" />
+            <h3 className="text-lg font-semibold text-foreground mb-2">Sin órdenes aún</h3>
+            <p className="text-sm text-muted-foreground mb-6">
+              No tienes órdenes registradas. ¡Realiza tu primer pedido!
+            </p>
+            <Link
+              href="/menu"
+              className="px-6 py-2 bg-[#ff9f03] text-white rounded-lg hover:bg-[#ff9f03]/90 transition-colors font-medium"
+            >
+              Ir al Menú
+            </Link>
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="grid gap-4">
+          {orders.map((order) => {
+            const status = STATUS_LABELS[order.status] || {
+              label: "Desconocido",
+              color: "bg-gray-100 text-gray-800",
+            };
+            const itemCount = order.order_products.reduce(
+              (sum, p) => sum + (p.quantity ?? 1),
+              0
+            );
+            const orderDate = order.created_at
+              ? new Intl.DateTimeFormat("es-DO", {
+                  day: "2-digit",
+                  month: "short",
+                  year: "numeric",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                }).format(new Date(order.created_at))
+              : "Fecha desconocida";
+
+            return (
+              <Link key={order.id} href={`/admin/mis-ordenes/${order.id}`}>
+                <Card className="hover:shadow-md transition-shadow cursor-pointer">
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between">
+                      <div className="space-y-2 flex-1">
+                        <div className="flex items-center gap-3">
+                          <h3 className="font-semibold text-foreground">
+                            Orden #{order.id}
+                          </h3>
+                          <Badge className={status.color}>{status.label}</Badge>
+                        </div>
+                        <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                          <span>{itemCount} {itemCount === 1 ? "artículo" : "artículos"}</span>
+                          <span>•</span>
+                          <span>{orderDate}</span>
+                        </div>
+                      </div>
+                      <ChevronRight className="w-5 h-5 text-muted-foreground flex-shrink-0" />
+                    </div>
+                  </CardContent>
+                </Card>
+              </Link>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}

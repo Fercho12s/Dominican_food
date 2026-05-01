@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Aureon Admin"
+version = "1.0.0"
+id = "artifacts/aureon-admin"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21660
+
+[services.development]
+run = "pnpm --filter @workspace/aureon-admin run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/aureon-admin", "run", "build" ]
+publicDir = "artifacts/aureon-admin/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21660"
+BASE_PATH = "/"
